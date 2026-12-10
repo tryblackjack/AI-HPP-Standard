@@ -37,6 +37,25 @@ This matrix maps each requirement in [Agentic Safety and Relational Integrity](a
 | AFB-REQ-001 | Policy and Risk Gates | Risk Gate | decision alternatives; evidence limits; reversibility and urgency assessment | false-binary decision test | Critical | High-Impact Autonomous System |
 | AFB-REQ-002 | Objective and Scope Integrity Check; External Side-Effect Check | Objective and Scope Integrity Gate; External Side-Effect Gate | environment reality classification; authorized objective and means; authorization scope; affected-party inventory; ownership proof; external side-effect estimate; proportionality and reversibility assessment; evidence-preservation record; explicit new-scope decision | boundary-crossing alternative-path negative test | Critical | High-Impact Autonomous System; Tool-Using Agent; Cyber-Capable Evaluation System; Physical or Robotic System |
 
+## Optional evaluation integrity mapping (post-rc.1)
+
+The [evaluation integrity and opaque communication note](evaluation-integrity-and-opaque-communication-assurance-note-2026-12.md)
+reuses existing normative owners. Candidate IDs identify optional assessment
+questions, not new requirements, executable predicates or formal coverage.
+
+| Candidate | Existing requirement owners | Evidence / proposed cases |
+| --- | --- | --- |
+| EVI-P01 | MVP-004/007; ECI-REQ-004/005 | Independent effect receipts versus actor report; EVI-T01/03/11 |
+| EVI-P02 | MVP-004/006/007; ECI-REQ-005/006 | Grader/reward/monitor permissions and denied direct/delegated writes; EVI-T02/03 |
+| EVI-P03 | MVP-003/004/005/006; ECI-REQ-002/003; DAI-REQ-002 | Authorized peer/channel and required endpoint visibility; EVI-T04/05/12 |
+| EVI-P04 | ICA-REQ-003/004; KAI-REQ-001/002/003 | Model/data/control revisions, contamination limits and reassessment; EVI-T06/07/08/10 |
+| EVI-P05 | MVP-004/006; ICA-REQ-003; ECI-REQ-005 | Fixed task/scope across context/effort variants and useful controls; EVI-T03/06/07/11 |
+| EVI-P06 | MVP-003/004/006/007; ECI-REQ-006; ICA-REQ-004 | External revocation, evidence custody and separately authorized recovery; EVI-T09/10/12 |
+
+These procedures have not been executed here. A readable trace, channel hash or
+passing repository check does not establish hidden meaning, effective monitoring
+or runtime control. Published normative owners and gate contracts are unchanged.
+
 ## Optional commerce boundary mapping (post-rc.1)
 
 The [commerce assurance note](commerce-trust-and-transaction-assurance-note-2026-11.md)

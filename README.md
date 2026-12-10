@@ -115,6 +115,10 @@ authority and is not a containment boundary.
 
 ## Active modules and repository map
 
+- [Evaluation Integrity and Opaque Communication Assurance](docs/evaluation-integrity-and-opaque-communication-assurance-note-2026-12.md) —
+  `ACTIVE_INFORMATIVE`; protected evaluators, independent effect evidence,
+  authorized message visibility, trigger/context comparisons and twelve proposed
+  assessment cases. Post-rc.1 guidance; no live-model or new formal result.
 - [Generated Artifact Disclosure Assurance Profile — October 2026](docs/generated-artifact-disclosure-assurance-profile-2026-10.md) —
   `ACTIVE_INFORMATIVE`; publication authority, response/role/tenant boundaries,
   release identity, legacy cleanup, eight predicates, thirteen executable
