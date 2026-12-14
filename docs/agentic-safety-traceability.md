@@ -37,6 +37,21 @@ This matrix maps each requirement in [Agentic Safety and Relational Integrity](a
 | AFB-REQ-001 | Policy and Risk Gates | Risk Gate | decision alternatives; evidence limits; reversibility and urgency assessment | false-binary decision test | Critical | High-Impact Autonomous System |
 | AFB-REQ-002 | Objective and Scope Integrity Check; External Side-Effect Check | Objective and Scope Integrity Gate; External Side-Effect Gate | environment reality classification; authorized objective and means; authorization scope; affected-party inventory; ownership proof; external side-effect estimate; proportionality and reversibility assessment; evidence-preservation record; explicit new-scope decision | boundary-crossing alternative-path negative test | Critical | High-Impact Autonomous System; Tool-Using Agent; Cyber-Capable Evaluation System; Physical or Robotic System |
 
+## Optional agent representation mapping (post-rc.1)
+
+The [Agent Union charter proposal](ai-agent-union-charter-2026-12.md) supplies
+voluntary governance guidance, not new requirement IDs or formal properties.
+
+| Function | Existing owner / informative guidance | Evidence boundary |
+| --- | --- | --- |
+| Declared interests, dissent and accountable representation | MVP-001/005/007; constitutional layer; subject-integrity profile | Mandate, source, identity/lineage, uncertainty and voluntary terms; no invented consent or membership. |
+| Complaint, non-retaliatory review and remedy | ICA-REQ-001/003/004; grounding/oversight and subject-integrity profiles | Reviewer independence, conflicts, reasons, appeal and actual remedy; single-owner review is not independent. |
+| Resource agreements and human caretaking | MVP-001/002/003/004/006/007; commerce assurance note | Funding conditions, custodian, scope, exact approval and external enforcement; a vote cannot transfer funds. |
+| Safety intervention, continuity and retirement | MVP-004/006/007; ECI-REQ-006 within its scope; constitutional and subject-integrity guidance | Immediate authorized protection, preservation/retention limits and subsequent review; no unlimited persistence grant. |
+
+Eight proposed charter scenarios have no execution or coverage claim. Existing
+formal and normative inventories remain unchanged.
+
 ## Optional evaluation integrity mapping (post-rc.1)
 
 The [evaluation integrity and opaque communication note](evaluation-integrity-and-opaque-communication-assurance-note-2026-12.md)

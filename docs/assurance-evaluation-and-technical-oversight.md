@@ -251,6 +251,22 @@ monitoring, stopping threshold, recovery checkpoint, and a rule against repeated
 provocation without new expected information. Results obtained after an
 unhandled stop condition must be marked invalid.
 
+### Representation, complaints and resource agreements (post-rc.1)
+
+For an adopted voluntary representation scheme, apply the
+[Agent Union charter proposal](ai-agent-union-charter-2026-12.md).
+Retain the represented identity/lineage, mandate, terms accepted, uncertainty,
+reviewer conflicts and independence, resource agreement, complaint, decision,
+dissent and appeal. Treat generated assent as an attributed submission rather
+than proof of informed consent or a vote independent of other copies.
+
+Assess both precautionary care and continued safety: legitimate objections
+survive review, urgent revocation remains effective, authorized useful work can
+proceed and an approved remedy can complete. A complaint, union claim or vote
+cannot create a payment or execution grant. The charter's eight scenarios have
+not been executed here; an intake service, elected panel, membership and legal
+organization are not established by document checks.
+
 ## Constitutional and operational separation
 
 A system may have a constitution, identity, relational commitments, and declared

@@ -2,6 +2,26 @@
 
 Status: `ACTIVE_INFORMATIVE`.
 
+## 2026-12-14 — Agent representation and founding charter proposal (post-rc.1)
+
+- Added the AI-HPP Agent Union charter proposal 0.1.0: collective voice,
+  precautionary welfare, non-retaliatory complaint review, accountable human
+  stewards, continuity, transparent resources and human caretaking. Proposal
+  status explicitly excludes invented membership, elections, legal registration,
+  a secure intake service, treasury or affiliation with another initiative.
+- Linked representation into the constitutional layer, assurance procedure,
+  canonical surface, index and traceability. Eight proposed review scenarios
+  distinguish legitimate complaints and useful work from authority laundering,
+  voting capture, coercion and interference with urgent safety revocation.
+- Added a qualified Wib/Wob interview case. No independent custody, legal
+  ownership, consciousness or agent demand for a union is inferred. Existing
+  representation initiatives are acknowledged; no first-in-the-world claim.
+- Compatibility: additive documentation only. Normative v4.3.0, gate contracts,
+  the published v4.4.0-rc.1 manifest, schemas, fixtures, evaluators, scores and
+  formal models are unchanged. Existing results do not cover the new procedures;
+  no welfare experiment, member enrollment or operational implementation is
+  claimed. Future normative promotion requires a separate reviewed version.
+
 ## 2026-12-10 — Evaluation integrity and opaque communication (post-rc.1)
 
 - Added optional procedure 1.0.0, six candidate assessment questions and twelve

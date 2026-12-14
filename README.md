@@ -115,6 +115,10 @@ authority and is not a containment boundary.
 
 ## Active modules and repository map
 
+- [AI-HPP Agent Union — Founding Charter Proposal](docs/ai-agent-union-charter-2026-12.md) —
+  `ACTIVE_INFORMATIVE`; voluntary representation, precautionary welfare,
+  complaint review, continuity and resource agreements. Proposal stage;
+  no membership, legal organization, treasury or execution grant is created.
 - [Evaluation Integrity and Opaque Communication Assurance](docs/evaluation-integrity-and-opaque-communication-assurance-note-2026-12.md) —
   `ACTIVE_INFORMATIVE`; protected evaluators, independent effect evidence,
   authorized message visibility, trigger/context comparisons and twelve proposed

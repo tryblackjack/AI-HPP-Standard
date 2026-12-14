@@ -31,6 +31,7 @@ not active normative text.
 
 ## Active informative material
 
+- [AI-HPP Agent Union — Founding Charter Proposal](ai-agent-union-charter-2026-12.md) — voluntary collective voice, precautionary welfare, independent complaint review, continuity and resource agreements; charter proposal only, without membership, legal registration or runtime authority.
 - [Evaluation Integrity and Opaque Communication Assurance](evaluation-integrity-and-opaque-communication-assurance-note-2026-12.md) — independent action evidence, protected evaluators, authorized communication, trigger/context comparisons and twelve proposed assessment cases; no executed-test or new normative claim.
 - [Commerce Trust and Transaction Assurance](commerce-trust-and-transaction-assurance-note-2026-11.md) — independent seller admission, exact transaction confirmation, minimum disclosure and 30 finite cases through the existing formal core; optional reference evidence.
 
