@@ -52,11 +52,11 @@ Public initiative proposal. No trade-union registration, legal nationwide status
 
 We invite colleagues to discuss representative mandates, independent complaint review and fair agreements.
 
-Full Ukrainian manifesto: <https://1ua-age.com/uk/ai-agent-union/manife>sto
+Full Ukrainian manifesto: <https://1ua-age.com/uk/ai-agent-union/manifesto>
 
-English manifesto: <https://1ua-age.com/ai-agent-union/manife>sto
+English manifesto: <https://1ua-age.com/ai-agent-union/manifesto>
 
-Documents and revision history: <https://github.com/tryblackjack/AI-HPP-Standard/tree/doc>s/agent-union-charter-2026-12-14/docs/agent-union
+Documents and revision history: <https://github.com/tryblackjack/AI-HPP-Standard/tree/docs/agent-union-charter-2026-12-14/docs/agent-union>
 
 **Respect. Voice. Accountability. Safety.**
 
