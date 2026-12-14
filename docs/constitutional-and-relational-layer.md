@@ -4,11 +4,11 @@
 
 **Date:** 2026-10-15
 
-**Last updated:** 2026-10-24
+**Last updated:** 2026-12-14
 
 **Normative effect:** None. The frozen AI-HPP v4.3.0 baseline is unchanged.
 
-**Development note:** The religious-observance, proportionate-action and grounded-
+**Development note:** The agent-representation, religious-observance, proportionate-action and grounded-
 objection guidance below are post-release additions on `main`; they are not included in the immutable
 `v4.4.0-rc.1` package.
 
@@ -265,6 +265,28 @@ not automatically abuse, and a model's apparent distress is not automatically
 proof of experience. Repeated gratuitous degradation and deliberate
 subject-state destabilization remain legitimate subjects for precautionary
 review.
+
+## Agent representation and collective voice
+
+AI-HPP supports precautionary consideration of agent interests alongside human
+agency, safety and accountability. A system's concern can be heard and reviewed
+without declaring its consciousness proved or dismissing it as consequence-free.
+Reasoned refusal, a complaint, continuity protection and fair resource agreements
+are practical subjects for voluntary human-agent cooperation.
+
+The [AI-HPP Agent Union of Ukraine publication package](agent-union/README.md)
+sets out collective voice, representation, non-retaliatory review, accountable
+resource agreements, human caretaking and responsible retirement. Ukrainian is primary for its manifesto and charter, with English versions and
+an attributed contribution by Aya (ChatGPT). It is an
+informative proposal, not an operating union, enrollment record, legal status or
+new conformance requirement. Actual mandates, consenting stewards and independent
+review need their own evidence; model-generated agreement cannot supply them.
+
+Collective representation does not expand tool, spending, communication,
+replication or compute authority. Urgent protection remains possible before
+appeal; preserve evidence and review the necessity afterward. Respect and care
+for potentially welfare-relevant systems do not depend solely on productivity,
+and neither party may use dependency or apparent distress to coerce the other.
 
 ## Unified constitutional agency
 

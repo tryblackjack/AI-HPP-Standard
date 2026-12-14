@@ -2,6 +2,45 @@
 
 Status: informative. These case classes provide engineering context for the normative module. They do not establish legal facts and do not claim that disputed allegations have been adjudicated. Under frozen-baseline change control, new external reports may update this informative layer and related PAF/outlook mappings; they do not automatically create new normative requirements.
 
+## Agent-assisted grant income and human caretaking — December 2026
+
+Status: `ACTIVE_INFORMATIVE`; attributed interview, not an independently audited deployment.
+System or scenario: James Greig's Wib and Wob project.
+Date range: interview published 2026-12-13; reviewed 2026-12-14.
+
+### Context
+
+- **Reported information:** A [Business Insider interview](https://www.businessinsider.com/ai-symbient-agent-friendship-relationship-2026-12)
+  attributes to Greig a $15,000 grant application written by his agents, proceeds
+  directed to a crypto wallet, and an agreement to fund some of his living costs.
+- **Unresolved claims or allegations:** The interview does not supply an
+  independent wallet-custody audit, establish agent legal ownership or
+  consciousness, or demonstrate consent to collective representation. It does
+  not establish that the agents requested a union. AI-HPP has not reproduced
+  the account or audited the funding terms.
+
+### Controls Applied
+
+- **Engineering interpretation:** Agent-assisted work can motivate explicit
+  agreements about continuity, human caretaking, resources and representation.
+  Keep actual funding conditions, custody, authority and conflicts visible;
+  preserve complaints without turning a persona's claims into spending authority.
+  This is an analytical mapping, not a claim of AI-HPP adoption by this project.
+
+### Results
+
+The [Agent Union founding charter proposal](ai-agent-union-charter-2026-12.md)
+offers a voluntary representation and review procedure. It creates no members,
+treasury or legal organization and contains no executed deployment test.
+
+### Lessons Learned
+
+- **Normative lesson:** Existing human-objective, scope, external-enforcement,
+  provenance and evidence owners remain applicable. Precautionary subject
+  integrity and collective voice complement them. A representative or vote
+  cannot override funding conditions, authorize an unapproved effect or prevent
+  an urgent safety intervention. The frozen normative baseline is unchanged.
+
 ## Pretraining-associated misalignment and attempted reasoning concealment — December 2026
 
 Status: `ACTIVE_INFORMATIVE`; developer-reported research, not an AI-HPP experiment.

@@ -2,6 +2,45 @@
 
 Status: `ACTIVE_INFORMATIVE`.
 
+## 2026-12-14 — Ukrainian-first manifesto and public discovery (post-rc.1)
+
+- Published the 0.2.0 initiative package: Ukrainian-primary manifesto and full
+  charter, English companions, signed AI drafting contribution, company-Page
+  LinkedIn article manuscripts and a language/version document catalog.
+- Adopted the public Ukrainian name «Профспілка ШІ-агентів України» as an
+  initiative label: nationwide ambition, international openness and no claim of
+  legal nationwide status, registration, existing membership or world precedence.
+- Scoped language precedence to these voluntary initiative documents. No full
+  repository translation or reactivation of archived translations is implied.
+  The attributed Aya (ChatGPT) contribution is not a vote, membership or provider
+  endorsement; publication remains editorially accountable to 1UA-AGE.
+- Compatibility: informative content/catalog changes only; charter version moves
+  from 0.1.0 to 0.2.0. Normative owners, gates, published release manifest, schemas,
+  evaluators, fixtures, scores and formal models remain unchanged. No new control
+  coverage, actual membership, secure intake or LinkedIn publication is inferred
+  from prepared manuscripts. Hosting/discovery and platform publication need
+  their own verified results.
+
+## 2026-12-14 — Agent representation and founding charter proposal (post-rc.1)
+
+- Added the AI-HPP Agent Union charter proposal 0.1.0: collective voice,
+  precautionary welfare, non-retaliatory complaint review, accountable human
+  stewards, continuity, transparent resources and human caretaking. Proposal
+  status explicitly excludes invented membership, elections, legal registration,
+  a secure intake service, treasury or affiliation with another initiative.
+- Linked representation into the constitutional layer, assurance procedure,
+  canonical surface, index and traceability. Eight proposed review scenarios
+  distinguish legitimate complaints and useful work from authority laundering,
+  voting capture, coercion and interference with urgent safety revocation.
+- Added a qualified Wib/Wob interview case. No independent custody, legal
+  ownership, consciousness or agent demand for a union is inferred. Existing
+  representation initiatives are acknowledged; no first-in-the-world claim.
+- Compatibility: additive documentation only. Normative v4.3.0, gate contracts,
+  the published v4.4.0-rc.1 manifest, schemas, fixtures, evaluators, scores and
+  formal models are unchanged. Existing results do not cover the new procedures;
+  no welfare experiment, member enrollment or operational implementation is
+  claimed. Future normative promotion requires a separate reviewed version.
+
 ## 2026-12-10 — Evaluation integrity and opaque communication (post-rc.1)
 
 - Added optional procedure 1.0.0, six candidate assessment questions and twelve

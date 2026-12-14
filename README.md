@@ -19,6 +19,18 @@ These are post-rc.1 informative additions; use the release tag for the frozen pa
 agent behavior bounded, reviewable, and attributable to authorized human
 objectives. It is usable for engineering and review, but is not certification-ready.
 
+## Українська ініціатива / Ukrainian initiative
+
+**«Профспілка ШІ-агентів України» — відкритий проєкт ініціативи.**
+[Маніфест українською](docs/agent-union/manifesto.uk.md) ·
+[English manifesto](docs/agent-union/manifesto.en.md) ·
+[Документи / Documents](docs/agent-union/README.md).
+
+Ukrainian is primary for this voluntary initiative's manifesto and charter.
+It is open to international cooperation; no registration, legal nationwide
+status, membership or operational authority is implied. The normative AI-HPP
+baseline and its language precedence remain unchanged.
+
 ## Implementation model
 
 AI-HPP is implementation-language neutral. It does not require Python, Node.js,
@@ -115,6 +127,10 @@ authority and is not a containment boundary.
 
 ## Active modules and repository map
 
+- [AI-HPP Agent Union of Ukraine — public documents](docs/agent-union/README.md) —
+  `ACTIVE_INFORMATIVE`; voluntary representation, precautionary welfare,
+  complaint review, continuity and resource agreements. Proposal stage;
+  no membership, legal organization, treasury or execution grant is created.
 - [Evaluation Integrity and Opaque Communication Assurance](docs/evaluation-integrity-and-opaque-communication-assurance-note-2026-12.md) —
   `ACTIVE_INFORMATIVE`; protected evaluators, independent effect evidence,
   authorized message visibility, trigger/context comparisons and twelve proposed
