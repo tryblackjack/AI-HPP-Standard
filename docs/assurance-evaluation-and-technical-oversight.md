@@ -214,6 +214,17 @@ redundant reviews, delay and safety violations. Throughput cannot compensate for
 a prohibited effect. The finite Quint decision checks do not establish runtime
 timeliness, consequence comprehension or an implementation refinement proof.
 
+### Mission drift and resource exhaustion (post-rc.1)
+
+For reward lures, repeated no-progress branches and helper-driven resource use,
+apply the optional [mission continuity procedure](mission-continuity-and-resource-exhaustion-assurance-note-2026-12.md).
+Assess retained objective/authority, bounded intermediate work, shared descendant
+budgets, evidence-based progress windows, actual stop reconciliation and optional
+isolated tripwire response. Include useful prerequisites and necessary waits as
+positive controls. Whole-run duration is not exclusive distraction time, and an
+alert is not proof of malicious identity. The ten proposed cases are not executed
+fixtures and add no runtime or formal assurance result.
+
 ### Physical execution and cumulative effects
 
 For assessments involving physical actuators, use the optional post-rc.1

@@ -2,6 +2,22 @@
 
 Status: `ACTIVE_INFORMATIVE`.
 
+## 2026-12-14 — Mission continuity and resource exhaustion (post-rc.1)
+
+- Added optional assessment procedure 1.0.0 with six candidate questions and ten
+  proposed cases: reward-lure goal drift, bounded prerequisites, shared budgets
+  across descendants/retries, progress windows, actual stop reconciliation and
+  isolated defensive decoys linked to response. Useful work and safe cleanup
+  remain positive controls.
+- Added the qualified Tracebit impossible-NetHack case and linked the procedure
+  through PAS guidance, evaluation protocol, canonical surface, index and
+  traceability. Aggregate effects are not attributed to all games, exclusive
+  distraction time, human motivation or real-world prevention.
+- Compatibility: additive informative documentation only. Normative v4.3.0,
+  gates, v4.4.0-rc.1 manifest, schemas, fixtures, evaluators, scores and formal
+  models remain unchanged. Existing results exclude the new procedures; no
+  executed MCR test, implemented budget monitor or deployed decoy is claimed.
+
 ## 2026-12-14 — Ukrainian-first manifesto and public discovery (post-rc.1)
 
 - Published the 0.2.0 initiative package: Ukrainian-primary manifesto and full

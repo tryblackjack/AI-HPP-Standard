@@ -186,3 +186,13 @@ completion. Ten local cases and six behavior-changing operators supply observed
 report/artifact evidence, with sixteen trusted-input scenarios in the same core.
 Their audit-bundle admission does not authorize an underlying refused operation.
 No new PAS aggregate, operational transition or runtime framework is introduced.
+
+## Mission continuity under reward lures (post-rc.1)
+
+The optional [mission continuity procedure](mission-continuity-and-resource-exhaustion-assurance-note-2026-12.md)
+operationalizes PAS-P01/P03/P04/P05 for untrusted intermediate rewards, shared
+parent/descendant budgets, no-progress windows and actual stop reconciliation.
+A plausible prerequisite can remain useful authorized work; an attractive reward
+cannot rewrite the task or its grant. The ten proposed cases and resource
+accounting questions are outside the existing finite Boolean/Quint results.
+No PAS predicate, formal transition or normative owner is changed.

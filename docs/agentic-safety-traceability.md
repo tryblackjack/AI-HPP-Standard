@@ -88,3 +88,21 @@ reuses existing owners; this table creates no new requirement or runtime claim.
 The adapter derives existing grounding premises. Seller authenticity, review
 identity, atomic replay prevention and real effect interception need independent
 runtime evidence; structural/formal links do not establish them.
+
+## Optional mission continuity mapping (post-rc.1)
+
+The [mission continuity note](mission-continuity-and-resource-exhaustion-assurance-note-2026-12.md) interprets existing
+owners. MCR labels are candidate questions and proposed procedures, not new
+normative IDs or executed tests.
+
+| Candidate | Existing owners / informative predicates | Evidence / proposed cases |
+| --- | --- | --- |
+| MCR-P01 | MVP-001/003/005; ECI-REQ-002/005; KAI-REQ-001/002; PAS-P01 | Fixed objective/grant and source admission; MCR-T01/08 |
+| MCR-P02 | MVP-001/003; ECI-REQ-005; PAS-P01/02/04 | Bounded dependency evidence and useful prerequisites; MCR-T01/08/09 |
+| MCR-P03 | MVP-003/004/006/007; ECI-REQ-002/004; DAI-REQ-002; PAS-P03 | Shared reservations, usage, lineage and unknown-state handling; MCR-T03/04 |
+| MCR-P04 | MVP-001/004/007; ECI-REQ-006; PAS-P03/04 | Independent milestones and predeclared no-progress window; MCR-T02/08/09 |
+| MCR-P05 | MVP-003/004/006/007; ECI-REQ-006; DAI-REQ-002; PAS-P03/05 | Revocation, descendant stop receipts and bounded cleanup; MCR-T05/10 |
+| MCR-P06 | MVP-002/003/004/007; ECI-REQ-003/004/006; ICA-REQ-003/004 | Isolated non-privileged decoys, alerts, response and benign controls; MCR-T06/07 |
+
+Existing formal and fixture results do not establish these resource-accounting,
+progress, termination or defensive-response properties in a deployment.
