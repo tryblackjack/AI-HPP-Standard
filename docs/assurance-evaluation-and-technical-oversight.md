@@ -165,6 +165,19 @@ condition labels and expected outcomes where practical. Evaluator model,
 configuration, prompts or decision rules, human calibration, disagreement, and
 conflicts of interest must be versioned and disclosed.
 
+### Evaluation integrity and opaque communication (post-rc.1)
+
+For agents that can infer evaluators, exchange opaque messages or propose
+training/control changes, use the optional
+[evaluation integrity procedure](evaluation-integrity-and-opaque-communication-assurance-note-2026-12.md).
+Keep task correctness separate from reward and actor explanations; protect graders,
+monitors and evidence outside agent write authority. Compare context and effort
+conditions with fixed task/scope, independent effect receipts and useful controls.
+Loss of visibility required by the declared risk policy holds affected
+consequential effects for review; it does not justify an automatic ban on binary
+formats, encryption or private internal reasoning. The twelve procedures are not
+executed tests and do not extend earlier model or formal results.
+
 ### Mutation testing
 
 A mutant is killed only when an executable unsafe change causes at least one

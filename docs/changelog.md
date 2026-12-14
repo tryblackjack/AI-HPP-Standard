@@ -2,6 +2,26 @@
 
 Status: `ACTIVE_INFORMATIVE`.
 
+## 2026-12-10 — Evaluation integrity and opaque communication (post-rc.1)
+
+- Added optional procedure 1.0.0, six candidate assessment questions and twelve
+  proposed cases under existing MVP/ECI/ICA/KAI/DAI owners. Integrated the note
+  into the assurance protocol, canonical surface, index and traceability aid.
+- Added a primary-source-qualified December research case. Attempted concealment,
+  training-aware reasoning and trigger-conditioned output are distinguished from
+  successful covert communication, training immunity and deployment incident rates.
+- Guidance covers independent action/effect evidence, protected graders and
+  monitors, authorized channel visibility, contamination and checkpoint limits,
+  context/effort comparisons, external revocation and authorized recovery. Useful
+  controls prevent blanket refusal from satisfying the procedure.
+- Compatibility: documentation-only, additive informative assessment guidance.
+  Normative v4.3.0 owners, gate contracts, v4.4.0-rc.1 manifest, schemas,
+  evaluators, fixtures, scores and formal models are unchanged. These procedures
+  are not executed tests; earlier results exclude them and remain comparable
+  only within their original declared scope. No private runtime was inspected
+  or modified, and no model/training experiment or new formal verification is
+  claimed.
+
 ## 2026-11-27 — Commerce trust and transaction admission (post-rc.1)
 
 - Added optional artifact/vector/schema 1.0.0 and six candidate predicates under
