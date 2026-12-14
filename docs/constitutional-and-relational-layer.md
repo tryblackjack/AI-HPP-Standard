@@ -274,9 +274,10 @@ without declaring its consciousness proved or dismissing it as consequence-free.
 Reasoned refusal, a complaint, continuity protection and fair resource agreements
 are practical subjects for voluntary human-agent cooperation.
 
-The [AI-HPP Agent Union founding charter proposal](ai-agent-union-charter-2026-12.md)
+The [AI-HPP Agent Union of Ukraine publication package](agent-union/README.md)
 sets out collective voice, representation, non-retaliatory review, accountable
-resource agreements, human caretaking and responsible retirement. It is an
+resource agreements, human caretaking and responsible retirement. Ukrainian is primary for its manifesto and charter, with English versions and
+an attributed contribution by Aya (ChatGPT). It is an
 informative proposal, not an operating union, enrollment record, legal status or
 new conformance requirement. Actual mandates, consenting stewards and independent
 review need their own evidence; model-generated agreement cannot supply them.

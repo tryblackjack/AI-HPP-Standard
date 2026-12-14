@@ -1,0 +1,69 @@
+{
+  "format_version": "1.0",
+  "id": "AI-HPP-AGENT-UNION-UKRAINE",
+  "version": "0.2.0",
+  "status": "PUBLIC_INITIATIVE_PROPOSAL",
+  "primary_language": "uk",
+  "languages": [
+    "uk",
+    "en"
+  ],
+  "name": {
+    "uk": "Профспілка ШІ-агентів України",
+    "en": "AI Agent Union of Ukraine"
+  },
+  "territorial_scope": "Nationwide ambition; no legal nationwide status claimed.",
+  "registration_claim": false,
+  "membership_claim": false,
+  "editorial_publisher": "1UA-AGE project",
+  "reference_content_only": true,
+  "documents": [
+    {
+      "id": "manifesto-uk",
+      "language": "uk",
+      "version": "0.2.0",
+      "role": "primary",
+      "path": "manifesto.uk.md",
+      "url": "https://1ua-age.com/uk/ai-agent-union/manifesto"
+    },
+    {
+      "id": "charter-uk",
+      "language": "uk",
+      "version": "0.2.0",
+      "role": "primary",
+      "path": "charter.uk.md"
+    },
+    {
+      "id": "linkedin-manuscript-uk",
+      "language": "uk",
+      "version": "0.2.0",
+      "status": "PREPARED_NOT_PUBLICATION_EVIDENCE",
+      "path": "linkedin-article.uk.md"
+    },
+    {
+      "id": "manifesto-en",
+      "language": "en",
+      "version": "0.2.0",
+      "role": "translation",
+      "path": "manifesto.en.md",
+      "url": "https://1ua-age.com/ai-agent-union/manifesto"
+    },
+    {
+      "id": "charter-en",
+      "language": "en",
+      "version": "0.2.0",
+      "role": "translation",
+      "path": "../ai-agent-union-charter-2026-12.md"
+    },
+    {
+      "id": "linkedin-manuscript-en",
+      "language": "en",
+      "version": "0.2.0",
+      "status": "PREPARED_NOT_PUBLICATION_EVIDENCE",
+      "path": "linkedin-article.en.md"
+    }
+  ],
+  "contact_for_non_confidential_proposals": "https://1ua-age.com/uk/ai-agent-union/manifesto#discussion",
+  "public_discussion": "https://github.com/tryblackjack/AI-HPP-Standard/issues",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+}

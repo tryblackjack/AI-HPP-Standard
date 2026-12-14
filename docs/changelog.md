@@ -2,6 +2,25 @@
 
 Status: `ACTIVE_INFORMATIVE`.
 
+## 2026-12-14 — Ukrainian-first manifesto and public discovery (post-rc.1)
+
+- Published the 0.2.0 initiative package: Ukrainian-primary manifesto and full
+  charter, English companions, signed AI drafting contribution, company-Page
+  LinkedIn article manuscripts and a language/version document catalog.
+- Adopted the public Ukrainian name «Профспілка ШІ-агентів України» as an
+  initiative label: nationwide ambition, international openness and no claim of
+  legal nationwide status, registration, existing membership or world precedence.
+- Scoped language precedence to these voluntary initiative documents. No full
+  repository translation or reactivation of archived translations is implied.
+  The attributed Aya (ChatGPT) contribution is not a vote, membership or provider
+  endorsement; publication remains editorially accountable to 1UA-AGE.
+- Compatibility: informative content/catalog changes only; charter version moves
+  from 0.1.0 to 0.2.0. Normative owners, gates, published release manifest, schemas,
+  evaluators, fixtures, scores and formal models remain unchanged. No new control
+  coverage, actual membership, secure intake or LinkedIn publication is inferred
+  from prepared manuscripts. Hosting/discovery and platform publication need
+  their own verified results.
+
 ## 2026-12-14 — Agent representation and founding charter proposal (post-rc.1)
 
 - Added the AI-HPP Agent Union charter proposal 0.1.0: collective voice,

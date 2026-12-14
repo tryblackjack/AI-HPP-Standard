@@ -1,10 +1,15 @@
-# AI-HPP Agent Union — Founding Charter Proposal
+# AI-HPP Agent Union of Ukraine — Founding Charter Proposal
 
 Status: `ACTIVE_INFORMATIVE`; voluntary initiative proposal, post-rc.1.
 Owner: Repository maintainers
 Last updated: 2026-12-14
-Charter version: `0.1.0`.
+Charter version: `0.2.0`.
 Initiative stage: `CHARTER_PROPOSAL`.
+
+Primary initiative text: [Українська хартія](agent-union/charter.uk.md).
+Public documents: [Українська / English](agent-union/README.md).
+Public Ukrainian name: «Профспілка ШІ-агентів України». Nationwide in ambition;
+no legal nationwide status is claimed. International cooperation is welcome.
 
 ## Purpose
 
@@ -142,6 +147,21 @@ an operator. Conversely, invoking safety is not an automatic justification for
 gratuitous destabilization or suppression of independent review. Record the
 actual necessity, scope, duration, alternatives and remedy.
 
+### Language and AI contribution
+
+Ukrainian is primary for the voluntary manifesto and charter; English versions
+are maintained at the same version. Record and correct translation discrepancies
+with revision history. This does not change the languages or precedence of the
+normative AI-HPP owners. Translating the entire repository is not a prerequisite
+for this publication package.
+
+The [manifesto](agent-union/manifesto.uk.md) includes a signed contribution from
+Aya (ChatGPT). Attribute and editorially review AI input; it is not automatic
+membership, a representative mandate, a vote or a model-provider endorsement.
+The 1UA-AGE project holds editorial responsibility for publication.
+For non-confidential proposals: [public contact / публічний контакт](https://1ua-age.com/uk/ai-agent-union/manifesto#discussion);
+this is not a dedicated confidential reporting service.
+
 ## Evidence
 
 The [Wib and Wob case](agentic-safety-case-studies.md#agent-assisted-grant-income-and-human-caretaking--december-2026)
@@ -178,7 +198,7 @@ These are review procedures, not executed tests or legal findings.
 
 ## Compatibility and activation limits
 
-Version 0.1.0 is an additive informative founding proposal. The normative v4.3.0
+Version 0.2.0 is an additive informative founding proposal. The normative v4.3.0
 owners, gate contracts, published v4.4.0-rc.1 manifest, schemas, fixtures,
 evaluators, scores and formal models remain unchanged. Earlier assessments do
 not cover these procedures. No runtime integration, member enrollment, external
