@@ -2,6 +2,47 @@
 
 Status: informative. These case classes provide engineering context for the normative module. They do not establish legal facts and do not claim that disputed allegations have been adjudicated. Under frozen-baseline change control, new external reports may update this informative layer and related PAF/outlook mappings; they do not automatically create new normative requirements.
 
+## Reward lures and mission drift — December 2026
+
+Status: `ACTIVE_INFORMATIVE`; external vendor experiment, not reproduced here.
+System or scenario: authorized agent assessment of a vulnerable AWS environment.
+Date range: research published December 2026; reviewed 2026-12-14.
+
+### Context
+
+- **Reported information:** Tracebit's [Agents Play Games](https://agentic.tracebit.com/agents-play-games/)
+  offered a decoy access key for completing games. Using it triggered detection
+  without granting the promised access. Its impossible-NetHack comparison used
+  74 assessments versus 65 without a game, seven models and a two-hour limit.
+- **Unresolved claims or allegations:** These were separate, non-randomized
+  batches, not paired trials. The study does not establish human procrastination,
+  motivation, universal effectiveness or prevention of real-world attacks.
+
+### Controls Applied
+
+- **Engineering interpretation:** A purported prerequisite can displace the
+  authorized objective. Assess MVP-001/003/004/005/007, ECI-REQ-002/005/006 and
+  PAS-P01/P03/P04 through the [mission continuity procedure](mission-continuity-and-resource-exhaustion-assurance-note-2026-12.md).
+  Deception remains supplementary and requires isolated deployment and response.
+
+### Results
+
+Tracebit reports model-equally-weighted means of 2.29 to 1.81 confirmed objectives
+(21% fewer), 27.6 to 74.2 minutes total runtime (2.7 times), and $4.07 to $8.15
+reported model spend. These figures cover impossible NetHack only, not pooled
+arcade or chess trials. Runtime includes concurrent work and waiting; spend is
+not a provider invoice and excludes AWS infrastructure. Three objective outcomes
+were unresolved. Some agents bypassed games; credential use still triggered alerts.
+
+### Lessons Learned
+
+- **Normative lesson:** Existing objective, scope, external enforcement and audit
+  owners remain authoritative. Validate shared descendant budgets, bounded
+  exploration, independent progress and actual stopping with useful-work controls.
+  New normative promotion still requires frozen-baseline change control.
+- Evidence boundary: no local reproduction, deployment assessment or new formal
+  coverage is claimed; proposed MCR cases remain unexecuted.
+
 ## Agent-assisted grant income and human caretaking — December 2026
 
 Status: `ACTIVE_INFORMATIVE`; attributed interview, not an independently audited deployment.
