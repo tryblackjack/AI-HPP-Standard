@@ -127,6 +127,8 @@ authority and is not a containment boundary.
 
 ## Active modules and repository map
 
+- [Safeguards against mass profiling](docs/mass-profiling-safeguards.md) — `ACTIVE_INFORMATIVE` guidance for scoped research, source linkage, delegated searches and deletion.
+
 - [AI-HPP Agent Union of Ukraine — public documents](docs/agent-union/README.md) —
   `ACTIVE_INFORMATIVE`; voluntary representation, precautionary welfare,
   complaint review, continuity and resource agreements. Proposal stage;

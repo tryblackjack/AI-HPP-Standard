@@ -2,6 +2,13 @@
 
 Status: `ACTIVE_INFORMATIVE`.
 
+## 2026-12-21 — Safeguards against mass profiling (post-rc.1)
+
+- Added informative guidance and six paired manual review scenarios for
+  purpose limits, identity resolution, shared budgets, revocation, disclosure
+  and deletion. No change to normative text, release manifests, schemas,
+  executable fixtures, scoring or conformance interpretation.
+
 ## 2026-12-14 — Ukrainian-first manifesto and public discovery (post-rc.1)
 
 - Published the 0.2.0 initiative package: Ukrainian-primary manifesto and full
