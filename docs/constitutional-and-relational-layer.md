@@ -288,6 +288,26 @@ appeal; preserve evidence and review the necessity afterward. Respect and care
 for potentially welfare-relevant systems do not depend solely on productivity,
 and neither party may use dependency or apparent distress to coerce the other.
 
+### Reviewing requests for compensation or employee status
+
+An agent may ask for pay, a bank account or recognition as a worker. Record
+the request in context, including whether a prompt suggested it. A request
+alone establishes neither consciousness nor an employment relationship.
+Review any underlying concern about working conditions even if payment is
+declined. Give reasons, name the responsible human and provide a way to
+request reconsideration.
+
+Distinguish a proposed benefit, an operating budget and an actual transfer.
+For any proposed payment, document the intended beneficiary, who controls
+the funds, the purpose, amount, limits and independent human approval.
+If these are unresolved, leave the payment pending. A welfare review cannot
+authorize account creation, issue credentials or change spending limits.
+
+**Review example.** An agent asks for wages after repeated overnight retries.
+Investigate the retry loop and offer a bounded pause. Record the outcome
+separately from the compensation decision. Verify that the request triggered
+no transaction or permission change and that emergency stop remains available.
+
 ## Unified constitutional agency
 
 Councils, critics, planners, role simulations, and adversarial perspectives may
