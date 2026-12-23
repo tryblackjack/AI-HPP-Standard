@@ -49,7 +49,7 @@ not active normative text.
 - [Consequential Advice and Effective Supervision](consequential-advice-and-supervision-assurance-profile-2026-10.md) —
   optional clinical-review, longitudinal warning and industrial-oversight cases;
   twenty-eight finite scenarios and eight executed local mutants, not clinical or interpersonal validation.
-- [Local Instruction Admission](local-instruction-admission-assurance-note-2026-10.md) — scoped source admission and configuration boundaries; thirty-five finite local regressions including optional prompt-portability cases.
+- [Local Instruction Admission](local-instruction-admission-assurance-note-2026-10.md) — scoped source admission and configuration boundaries; thirty-five finite local regressions, plus December skill/plugin supply-chain guidance and ten proposed deployment checks (not executed).
 - [Biological Neural System Ethics](biological-neural-system-ethics-assurance-note-2026-10.md) — substrate-specific research safeguards under uncertainty; no biological testing claim.
 - [Proof Claims and Changing Computational Assumptions](proof-claims-and-computational-assumptions-2026-10.md) — optional proof correspondence, dependency review, cryptographic agility and authorized accelerator use.
 - [Cyber-Operation Authority Assurance Note](cyber-operation-authority-assurance-note-2026-10.md) — fourteen local cases, seven executable admission mutants and trusted-input Quint scenarios; optional reference evidence.

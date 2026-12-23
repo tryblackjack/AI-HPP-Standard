@@ -2,6 +2,24 @@
 
 Status: `ACTIVE_INFORMATIVE`.
 
+## 2026-12-23 — Skill and plugin supply-chain review (post-rc.1)
+
+- Extended the existing Local Instruction Admission note under its existing
+  MVP/KAI/DAI/ECI owners and CBA predicates. Added primary-source-qualified
+  LeaderboardCoup evidence, including the later Linux/macOS reporting variant;
+  marketplace rank, scanner badges, source presence and execution remain distinct.
+- Added review guidance for pinned instructions and dependencies, bounded
+  execution, changes between review and use, device/remote-client boundaries,
+  visibility gaps, evidence retention and authorized incident recovery.
+- Added ten proposed deployment checks, including useful admitted work and
+  preservation of unrelated media/model data. These cases were not executed;
+  they add no measured coverage or mutation result to the existing suite.
+- Compatibility: documentation-only extension. Frozen v4.3.0 requirements,
+  spec gate contracts, v4.4.0-rc.1 tags/manifest, schemas, reference evaluators,
+  fixtures and formal models are unchanged. Existing results retain their
+  original scope and do not validate this procedure or clear any real machine.
+  No private deployment evidence, identifiers or security findings are published.
+
 ## 2026-12-14 — Ukrainian-first manifesto and public discovery (post-rc.1)
 
 - Published the 0.2.0 initiative package: Ukrainian-primary manifesto and full

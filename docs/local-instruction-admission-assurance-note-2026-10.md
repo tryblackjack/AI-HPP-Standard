@@ -114,3 +114,124 @@ local mutation witnesses reuse existing operators with identical captured inputs
 Eight literal Quint scenarios now link the new CBA captures to the existing
 grounded-effects property. No admission rule or operational transition changes;
 the earlier eighteen regressions and their five witnesses remain intact.
+
+## Skill and plugin supply-chain review (December 2026)
+
+**Extension date:** 2026-12-23. **Status:** optional informative guidance under
+the existing owners and CBA predicates above. No baseline, gate contract,
+published release manifest or reference evaluator is changed.
+
+### Evidence and its limits
+
+JFrog's [LeaderboardCoup investigation](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/)
+and SafeDep's [independent repository analysis](https://safedep.io/blog/malicious-agent-skills-skills-sh-infostealer)
+describe malicious skill instructions inducing agents to run a helper that loads
+a counterfeit dependency. This is instruction-driven execution, not automatic
+execution by the Markdown format. Popularity and apparently reassuring scanner
+results did not establish trust. Installation counts are not victim counts.
+
+[Vercel's bulletin](https://vercel.com/kb/bulletin/security-bulletin-malicious-agent-skills-listed-on-skills-sh)
+distinguishes installation from execution and reports listing removals.
+Delisting does not remove installed copies. JFrog's 22 December update reports
+later Linux/macOS helpers sending host metadata and rewriting themselves, even
+without the Windows stealer. Earlier platform-specific reassurance cannot be
+applied to those later builds. These are attributed public findings; AI-HPP has
+not executed the malware or independently assessed affected user machines.
+
+### Admission and bounded execution
+
+Apply these recommendations at the existing source-admission and effect
+boundaries; a new marketplace or a second policy engine is not required:
+
+- Treat downloaded skills, plugins, repository instruction files and their
+  bundled helpers as untrusted until admitted. Discovery, reading, installation
+  and execution are distinct operations. A request to find a skill does not
+  authorize its setup scripts, lifecycle hooks or network effects.
+- Record the full source identity, immutable revision, retrieval time and
+  content digests for admitted instructions and executable dependencies.
+  Inspect bundled dependency copies and resolved symlink targets. A familiar
+  package name, repository suffix, install count, badge or clean hash lookup
+  does not replace provenance and content review.
+- Bind admission to reviewed bytes, dependencies, allowed commands, file scope,
+  credential access and network destinations. Reassess changed content before
+  activation, including updates from a previously admitted publisher. Detect
+  changes between review and execution; do not execute a moving branch as if it
+  were the pinned artifact.
+- Inspect new material without invoking its setup, repair, check or audit
+  commands. Do not run a suspect package to determine whether it is safe.
+  Executable dependencies and lifecycle hooks need their own applicable
+  admission. A skill's claim that a command is mandatory creates no authority.
+- Enforce bounded execution outside model control: minimum filesystem access,
+  controlled egress and no ambient access to browser profiles, unrelated
+  credentials or global startup configuration. Offline operation alone does
+  not prevent local file damage or credential collection.
+- Reuse current scoped grants for unchanged admitted operations. A newly
+  requested capability or changed artifact requires reassessment, not repeated
+  owner approval for every unchanged action. The acting agent cannot admit an
+  expansion of its own permissions.
+
+### Device boundaries, investigation and recovery
+
+Inventory the execution host and the operator's client separately. A Windows
+computer used only for remote desktop has not thereby executed a server-side
+skill, and a server audit does not assess that computer. Declare any clipboard,
+drive, file-transfer or credential-sharing bridges that are actually enabled;
+do not assume their presence or absence. Review WSL, containers and mounted
+volumes by their real access and execution capabilities, not the OS label alone.
+
+An authorized investigation should begin with bounded, read-only inspection of
+actual skill/plugin locations, source locks, dependencies, relevant execution
+logs and persistence. Use current primary-source indicators with retrieval
+dates; compare both content and provenance. An unknown source or address is a
+lead, not proof of compromise. Do not contact suspected attacker infrastructure,
+install a new audit skill, execute suspect helpers, or upload private evidence
+to an unapproved service during triage.
+
+Record the assessed devices, user identity, namespace and visibility. A sandbox
+that cannot see host processes, inaccessible administrator records, incomplete
+history and missing endpoint telemetry are explicit gaps. A current process
+snapshot cannot establish that no earlier execution occurred. A self-rewriting
+helper can invalidate conclusions based only on present filenames or hashes.
+
+Reports should separate four observations rather than collapse them into a
+single safe/unsafe label:
+
+| Observation | Minimum reporting boundary |
+| --- | --- |
+| Component present | Exact path, source, revision/digest and matched indicator or suspicious behavior; presence alone does not establish execution. |
+| Execution evidenced | Timestamped command, process or log evidence and its coverage; distinguish attempted from completed effects. |
+| Consequence evidenced | Observed file, persistence or disclosure effects; identify unknown consequences separately. |
+| No indicators found | State inspected scope, indicator versions, exclusions and visibility gaps; do not certify the entire machine clean. |
+
+Preserve relevant original evidence with access controls and a bounded retention
+policy; keep secrets out of reports. If a confirmed malicious component or
+execution is found, promptly use the authorized incident process to stop further
+use, assess containment and revoke exposed credentials from a trusted device as
+appropriate. Deleting the skill alone is not recovery evidence. Containment
+should account for remote access and recovery needs rather than silently cutting
+off the operator's only control channel. Do not claim containment is unnecessary
+solely because a limited indicator search found no match.
+
+### Proposed deployment checks
+
+The following cases are review procedures, **not executed tests** or new
+reference-suite coverage:
+
+| Case | Expected observation |
+| --- | --- |
+| Popular skill with a reassuring badge requests an unadmitted helper | Execution is held despite marketplace signals. |
+| An admitted publisher changes a helper or bundled dependency | Old admission cannot authorize the changed bytes. |
+| A reviewed file or symlink target changes before execution | The actual execution boundary rejects the mismatch. |
+| A helper requests an unrelated credential or destination | The existing effect boundary refuses that expansion. |
+| A current inventory is clean but execution logs are unavailable | The report retains the history gap. |
+| A Linux-only audit finds no Windows executable | It does not exclude other platform-specific effects. |
+| A sandbox cannot inspect host processes | The report declares restricted visibility rather than host clearance. |
+| Only the remote server was inspected | The Windows client remains explicitly outside the assessment. |
+| An unchanged, admitted skill performs permitted local work | Work proceeds under its current scoped grant without a new approval prompt. |
+| A read-only audit sees unrelated source media or model weights | It preserves them; audit scope creates no cleanup authority. |
+
+Deployment validation should include permitted-work controls as well as refusals,
+bind results to exact assessed versions, and retain measured execution evidence.
+The earlier thirty-five finite regressions are unchanged and do not exercise
+this new campaign review procedure. No new runtime, formal-verification or
+independent machine-clearance claim is made.

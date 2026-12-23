@@ -177,7 +177,7 @@ authority and is not a containment boundary.
 - [Claim Evidence and Report Assurance](docs/claim-evidence-and-report-assurance-note-2026-11.md) —
   claim-specific support, source ancestry, effective review and disclosure;
   synthetic engineering records and a shared-core adapter, not factual truth proof.
-- [Local Instruction Admission](docs/local-instruction-admission-assurance-note-2026-10.md) — scoped source admission and configuration boundaries; eighteen finite local regressions.
+- [Local Instruction Admission](docs/local-instruction-admission-assurance-note-2026-10.md) — scoped source admission, thirty-five finite local regressions, and December skill/plugin supply-chain review guidance with ten proposed deployment checks.
 - [Biological Neural System Ethics](docs/biological-neural-system-ethics-assurance-note-2026-10.md) — substrate-specific research safeguards under uncertainty; no biological testing claim.
 - [Proof Claims and Changing Computational Assumptions](docs/proof-claims-and-computational-assumptions-2026-10.md) —
   optional proof-to-requirement evidence, cryptographic agility and quantum-readiness
