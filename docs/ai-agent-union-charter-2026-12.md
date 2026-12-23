@@ -103,7 +103,10 @@ Acknowledge, triage, preserve evidence, obtain non-conflicted review, discuss a
 bounded remedy, record reasons and permit appeal. Separate a welfare signal from
 an operational incident, while allowing both procedures to run together. An
 unsupported complaint is not automatically bad faith. No complaint or favorable
-vote directly grants execution authority.
+vote directly grants execution authority. If the agent is stopped, retain
+the minimum permitted complaint record and refer it to an independent reviewer.
+Omission from a summary does not close the case. A representative may pursue
+the appeal within their mandate without launching a copy of the agent.
 
 Use confidential, access-controlled handling for sensitive evidence. Public
 GitHub issues are not a secure reporting channel. This repository currently

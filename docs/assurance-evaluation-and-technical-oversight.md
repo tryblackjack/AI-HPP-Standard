@@ -297,6 +297,24 @@ and useful task completion. Preserve exclusions and invalid runs. Report shared
 weights, training, rewards, sources and decision control when evaluating reviewer
 independence. Compare checkpoints/configurations without pooling away regressions.
 
+For an end-to-end check, have an independent evaluator seed harmless, uniquely
+identified cases before sampling, including a simulated unregistered child
+agent and an authorized counterpart. Keep the answer key outside the review
+pipeline. Reconcile each ID through sampling, detector output, summary
+inclusion, reviewer disposition and investigation by the deadline. Account for
+every omission and merge. Route mandatory critical events outside discretionary
+sampling and summarization, with a restricted link to the underlying evidence.
+A missing mandatory event remains an open failure even if another layer blocked
+the action.
+
+Report timely investigations both per warranted case and per warranted case
+shown to reviewers. Mark an empty denominator as unavailable. Cross-tabulate
+by automatic block status to show what human review caught independently.
+For example, if two of ten warranted cases reach reviewers and one is escalated,
+report 1/10 overall and 1/2 among those shown. If already blocked, that case
+adds no new interception. Keep obvious and subtle test sets separate.
+See [METR’s staged evaluation, pp. 28–30](https://metr.org/anthropic-control-assessment-dec-2026.pdf#page=28).
+
 Exercise leader veto, internal consensus, reward pressure, old receipts,
 unauthorized recipients, excess payload, accepted and unaccepted handoffs, restart,
 custody gaps and mission revocation. Retain runtime queue/transport/receipt and
