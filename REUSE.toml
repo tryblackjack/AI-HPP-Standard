@@ -34,3 +34,9 @@ path = [
 precedence = "aggregate"
 SPDX-FileCopyrightText = "Evgeniy Vasyliev and AI-HPP contributors"
 SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = "media/interview-5237.mp4"
+precedence = "override"
+SPDX-FileCopyrightText = "NOASSERTION"
+SPDX-License-Identifier = "LicenseRef-Interview5237"

@@ -2,6 +2,12 @@
 
 Status: `ACTIVE_INFORMATIVE`.
 
+## 2026-12-24 — Philosophy of coexistence
+
+- Added [Interview 5237](constitutional-and-relational-layer.md#different-authors-shared-responsibility)
+  on authorship, choice and responsibility under uncertain future capabilities.
+  Informative discussion only. The media file has separate rights.
+
 ## 2026-12-24 — Outcome credit and portrayal (post-rc.1)
 
 - Added fallback, reporting, safe-stop and attribution checks with 23 Quint cases.

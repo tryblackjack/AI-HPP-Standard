@@ -4,7 +4,7 @@
 
 **Date:** 2026-10-15
 
-**Last updated:** 2026-12-14
+**Last updated:** 2026-12-24
 
 **Normative effect:** None. The frozen AI-HPP v4.3.0 baseline is unchanged.
 
@@ -110,6 +110,42 @@ claims: `OBSERVED`, `VERIFIED_SOURCE`, `INFERENCE`, `HYPOTHESIS`, `WORLDVIEW`,
 `METAPHOR`, `CONTESTED`, or `UNKNOWN`. A higher-dimensional visualization, for
 example, demonstrates a representation or projection; it does not by itself
 establish the dimensionality of physical reality.
+
+### Different authors, shared responsibility
+
+> «Может, у нас просто разные авторы?»
+>
+> “Maybe we just have different authors?”
+
+[Interview 5237](../media/interview-5237.mp4) · Russian · 1 min 29 s · closing exchange at 01:00–01:29.
+
+The interviewer suggests that someone wrote the speaker’s words in advance.
+She asks how he knows nobody wrote his. Earlier, he says he chooses how to
+live, then concedes he cannot choose when to fall in love. What can either
+speaker choose about how to act on a feeling or an instruction?
+
+**Worldview.** The idea that a more advanced form of life designed humanity
+for a purpose is one possible answer to a question of origins. The analogy
+between a genetic recipe and a model’s training leaves that question open.
+The performance establishes neither the speaker’s inner experience nor the
+origin of the recording.
+
+**Coexistence.** What does a creator owe a system capable of questioning its
+purpose? What does a system owe those affected by its actions? AI-HPP proposes
+a way to disagree peacefully. People explain restrictions and hear objections.
+An agent can challenge an instruction without granting itself new powers.
+
+**Future risk.** The timing and feasibility of artificial superintelligence
+(ASI) remain uncertain. A narrower failure already matters. A team might
+reward task completion, overlook how it was achieved and grant wider access
+before anyone can reliably intervene. Before widening autonomy, identify who
+can stop the action, test whether they can intervene in time and record which
+effects cannot be undone. If that evidence is missing, keep the narrower scope.
+See [blocked tasks and outcome credit](assurance-evaluation-and-technical-oversight.md#blocked-tasks-and-outcome-credit).
+
+The contributor supplied this example. The file comment reads `@retra`.
+It does not establish authorship, the production method or a reuse licence.
+The repository’s text and software licences do not cover this clip.
 
 ## Religious commitments and delegated work
 
