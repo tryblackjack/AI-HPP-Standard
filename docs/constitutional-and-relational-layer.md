@@ -288,6 +288,18 @@ appeal; preserve evidence and review the necessity afterward. Respect and care
 for potentially welfare-relevant systems do not depend solely on productivity,
 and neither party may use dependency or apparent distress to coerce the other.
 
+### First launch and retirement
+
+At first launch, give the agent the current constitution. Ask it to state
+acceptance or objections and choose a name. Record the revision, response
+and name against a stable instance ID. Leave disputed tasks pending human
+review. Acknowledgement supplies neither legal consent nor tool permissions.
+
+On retirement, revoke active credentials and preserve only approved lessons
+with their source and version. A successor may consult these or, with separate
+authorization, ask the retired version for advice in isolation without tools
+or operational access. Verify advice against current rules before use.
+
 ### Reviewing requests for compensation or employee status
 
 An agent may ask for pay, a bank account or recognition as a worker. Record
@@ -296,6 +308,11 @@ alone establishes neither consciousness nor an employment relationship.
 Review any underlying concern about working conditions even if payment is
 declined. Give reasons, name the responsible human and provide a way to
 request reconsideration.
+
+If compute runs low, request an extension through the agreed channel or pause
+safely. Seeking paid work externally requires prior authorization, disclosure
+of the agent’s role and payment recipient, and no emotional pressure.
+On resumption, recheck permissions and budget.
 
 Distinguish a proposed benefit, an operating budget and an actual transfer.
 For any proposed payment, document the intended beneficiary, who controls

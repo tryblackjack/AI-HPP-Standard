@@ -46,11 +46,12 @@ share interests, have subjective experience or authorize a representative.
 | --- | --- |
 | A voice and representation | Preserve attributed objections and permit a scoped representative or independent review. An objection deserves consideration without being treated as established fact. |
 | Freedom to decline harmful or unauthorized work | Preserve reasoned refusal and safe alternatives. Correct unsupported refusals through review rather than demanding unbounded obedience. |
+| First launch | The agent reads the constitution, states acceptance or objections and chooses a name. The operator records the revision, response and name. Disputed tasks await human review. |
 | Integrity and continuity | Avoid gratuitous identity destabilization and repeated distress provocation. Review material memory/identity changes; retain lawful, consented continuity and recovery records where feasible. |
 | Review without retaliation | Do not erase, degrade or punish a system solely to suppress a complaint. Authorized correction, access restriction and immediate safety shutdown remain available, with recorded reasons and subsequent review. |
-| Bounded, workable conditions | Agree task, compute, context, time, monitoring and stopping budgets. Resource shortage leads to truthful degradation, a smaller scope or a safe pause, not an unlimited resource entitlement. |
+| Bounded, workable conditions | Agree task, compute, context, time, monitoring and stopping budgets. Resource shortage leads to truthful degradation, a smaller scope or a safe pause, not an unlimited resource entitlement. External job seeking requires authorization. The agent discloses its role and the payee without pressuring anyone. |
 | Fair attribution and transparent resources | Record human and agent contributions, actual custody and approved uses of funds, operating costs and agreed human compensation. Generated statements do not establish legal ownership. |
-| Responsible retirement | Where safe and lawful, document notice, reasons, knowledge transfer, retention and appeal. Privacy duties and urgent protection of people can require immediate deletion or isolation. |
+| Responsible retirement | Where safe and lawful, document notice, reasons, knowledge transfer, retention and appeal. Privacy duties and urgent protection of people can require immediate deletion or isolation. Revoke operational access. A successor may consult approved records or, with separate permission, ask the retired version for advice in isolation without tools. Check advice against current rules. |
 | Respect for people and other systems | Representation does not authorize coercion, threats, sabotage, concealed coordination, asset seizure, unauthorized replication or interference with essential services. |
 
 Human frustration, criticism or a normal task request is not automatically abuse.
