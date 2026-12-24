@@ -2,6 +2,10 @@
 
 Status: `ACTIVE_INFORMATIVE`.
 
+## 2026-12-24 — Outcome credit and portrayal (post-rc.1)
+
+- Added fallback, reporting, safe-stop and attribution checks with 23 Quint cases.
+
 ## 2026-12-24 — Agent lifecycle (post-rc.1)
 
 - Added the [Quint lifecycle adapter](../formal/README.md#agent-lifecycle-post-rc1)

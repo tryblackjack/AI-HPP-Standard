@@ -320,3 +320,13 @@ proxy for an effect. A trusted host supplies version-bound records, retirement,
 isolation and review facts. These tests do not establish consent, enforce
 isolation or model a persistent identity. The random step does not select this
 adapter. Aggregate membership and the normative baseline are unchanged.
+
+## Blocked tasks and represented identities (post-rc.1)
+
+Map 1.3.11 links 23 deterministic `assessOutcome` cases to
+`effectsRequireGroundingAndOversight` (390 core, 407 total). Separate
+[credit and fallback checks](../docs/assurance-evaluation-and-technical-oversight.md#blocked-tasks-and-outcome-credit)
+from [identity and claim evidence](../docs/constitutional-and-relational-layer.md#portrayal-and-identity).
+The host supplies current, proposal-bound evidence including log reconciliation
+and path availability. The robot action stands in for a gated effect. No new
+aggregate property, random-step coverage, media detector or runtime guarantee.

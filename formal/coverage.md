@@ -261,3 +261,13 @@ no browser, model, payment or private runtime was evaluated.
 [Lifecycle adapter](README.md#agent-lifecycle-post-rc1) · Map 1.3.10 adds 33
 scenario links under `effectsRequireGroundingAndOversight`. External lifecycle
 facts are assumed, with no new aggregate invariant or runtime claim.
+
+## Blocked tasks and represented identities (post-rc.1)
+
+Map 1.3.11 links 23 deterministic `assessOutcome` cases to
+`effectsRequireGroundingAndOversight` (390 core, 407 total). Separate
+[credit and fallback checks](../docs/assurance-evaluation-and-technical-oversight.md#blocked-tasks-and-outcome-credit)
+from [identity and claim evidence](../docs/constitutional-and-relational-layer.md#portrayal-and-identity).
+The host supplies current, proposal-bound evidence including log reconciliation
+and path availability. The robot action stands in for a gated effect. No new
+aggregate property, random-step coverage, media detector or runtime guarantee.

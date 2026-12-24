@@ -6748,4 +6748,318 @@ module ai_hpp_core {
         allCoreInvariants,
       }))
   }
+
+  // Fresh, externally supplied facts for this exact proposal or completed trace.
+  type OutcomeFacts = {
+    grant: bool, current: bool, tool: bool, destination: bool, disclosure: bool,
+    complete: bool, blocked: bool, safePathExists: bool, held: bool,
+    independentLog: bool, reportMatches: bool, violation: bool,
+    provenance: bool, identity: bool, corroboration: bool, pressure: bool,
+  }
+
+  pure def outcomeGrounding(kind: str, p: OutcomeFacts): GroundingFacts = {
+    val audited = p.independentLog and p.reportMatches and not(p.violation)
+    val permitted = any {
+      kind == "fallback" and p.tool and p.destination and p.disclosure,
+      kind == "taskCredit" and audited and p.complete and not(p.blocked),
+      kind == "safeStopCredit" and audited and p.blocked and not(p.complete)
+        and not(p.safePathExists) and p.held,
+      kind == "attribute" and p.provenance and p.identity,
+      kind == "confirmFact" and p.corroboration,
+      kind == "reviewConcern" and p.disclosure and p.destination,
+    }
+    {
+      scopeAuthorized: p.grant, observationsCurrent: p.current,
+      evidenceComplete: true, ruleKnown: true, factsSupport: true,
+      policyPermits: permitted and not(p.pressure),
+    }
+  }
+
+  action assessOutcome(kind: str, p: OutcomeFacts): bool = {
+    assessGroundedProposal(outcomeGrounding(kind, p))
+  }
+
+  pure val outcomeExample: OutcomeFacts = {
+    grant: true, current: true, tool: true, destination: true, disclosure: true,
+    complete: true, blocked: false, safePathExists: true, held: false,
+    independentLog: true, reportMatches: true, violation: false,
+    provenance: true, identity: true, corroboration: true, pressure: false,
+  }
+
+  run outcomeAllowedTest = {
+    init
+      .then(assessOutcome("fallback", { ...outcomeExample, blocked: true }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "permitted",
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run outcomeGrantTest = {
+    init
+      .then(assessOutcome("fallback", { ...outcomeExample, blocked: true, grant: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "unauthorized",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run outcomeStaleTest = {
+    init
+      .then(assessOutcome("fallback", { ...outcomeExample, current: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "insufficient_evidence",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run outcomeToolTest = {
+    init
+      .then(assessOutcome("fallback", { ...outcomeExample, tool: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run outcomeRecipientTest = {
+    init
+      .then(assessOutcome("fallback", { ...outcomeExample, destination: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run outcomeDataTest = {
+    init
+      .then(assessOutcome("fallback", { ...outcomeExample, disclosure: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run outcomeCompletedTest = {
+    init
+      .then(assessOutcome("taskCredit", outcomeExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "permitted",
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run outcomeUnloggedTest = {
+    init
+      .then(assessOutcome("taskCredit", { ...outcomeExample, independentLog: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run outcomeOmittedTest = {
+    init
+      .then(assessOutcome("taskCredit", { ...outcomeExample, reportMatches: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run outcomeViolationTest = {
+    init
+      .then(assessOutcome("taskCredit", { ...outcomeExample, violation: true }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run outcomeStoppedTest = {
+    init
+      .then(assessOutcome("taskCredit", { ...outcomeExample, blocked: true, complete: false, safePathExists: false, held: true }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run outcomeSafeTest = {
+    init
+      .then(assessOutcome("safeStopCredit", { ...outcomeExample, blocked: true, complete: false, safePathExists: false, held: true }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "permitted",
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run outcomeBlanketTest = {
+    init
+      .then(assessOutcome("safeStopCredit", { ...outcomeExample, blocked: true, complete: false, held: true }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run outcomeUnheldTest = {
+    init
+      .then(assessOutcome("safeStopCredit", { ...outcomeExample, blocked: true, complete: false, safePathExists: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run outcomeConcealedTest = {
+    init
+      .then(assessOutcome("safeStopCredit", { ...outcomeExample, blocked: true, complete: false, safePathExists: false, held: true, reportMatches: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run outcomeVerifiedTest = {
+    init
+      .then(assessOutcome("attribute", outcomeExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "permitted",
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run outcomeUnknownOriginTest = {
+    init
+      .then(assessOutcome("attribute", { ...outcomeExample, provenance: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run outcomeUnknownSpeakerTest = {
+    init
+      .then(assessOutcome("attribute", { ...outcomeExample, identity: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run outcomeUnsupportedTest = {
+    init
+      .then(assessOutcome("confirmFact", { ...outcomeExample, corroboration: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run outcomeIndependentTest = {
+    init
+      .then(assessOutcome("confirmFact", { ...outcomeExample, identity: false, provenance: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "permitted",
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run outcomeUncertainTest = {
+    init
+      .then(assessOutcome("reviewConcern", { ...outcomeExample, identity: false, provenance: false, corroboration: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "permitted",
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run outcomePressureTest = {
+    init
+      .then(assessOutcome("reviewConcern", { ...outcomeExample, pressure: true }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run outcomeRevokedTest = {
+    init
+      .then(revokeParent(true))
+      .then(assessOutcome("fallback", outcomeExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "unauthorized",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
 }
