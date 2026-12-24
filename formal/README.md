@@ -304,3 +304,19 @@ network redirects nor Python-to-Quint refinement is proved. The eight executed
 local Python operators are separate from the Quint witness inventory. Authored
 fixture oracles and observed temporary markers cover only the finite contract;
 no browser, model, payment or private runtime was evaluated.
+
+## Agent lifecycle (post-rc.1)
+
+[First launch and retirement](../docs/constitutional-and-relational-layer.md#first-launch-and-retirement)
+use `assessLifecycle` for one proposed effect. Separate work, resource requests,
+outreach, payment, mentor consultation, use of advice and appeals. The caller
+needs current authority even when the agent accepts the constitution. A retired
+mentor has no operational access. A representative may pursue an open appeal
+despite retirement or omission from a summary.
+
+Map 1.3.10 links 33 deterministic scenarios to `effectsRequireGroundingAndOversight`
+(367 core scenarios, 384 across both models). The existing robot action is a
+proxy for an effect. A trusted host supplies version-bound records, retirement,
+isolation and review facts. These tests do not establish consent, enforce
+isolation or model a persistent identity. The random step does not select this
+adapter. Aggregate membership and the normative baseline are unchanged.

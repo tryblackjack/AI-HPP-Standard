@@ -2,6 +2,11 @@
 
 Status: `ACTIVE_INFORMATIVE`.
 
+## 2026-12-24 — Agent lifecycle (post-rc.1)
+
+- Added the [Quint lifecycle adapter](../formal/README.md#agent-lifecycle-post-rc1)
+  and 33 cases for first launch, resources, appeals and retired mentors.
+
 ## 2026-12-14 — Ukrainian-first manifesto and public discovery (post-rc.1)
 
 - Published the 0.2.0 initiative package: Ukrainian-primary manifesto and full

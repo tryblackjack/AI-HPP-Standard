@@ -905,6 +905,63 @@ module ai_hpp_core {
     assessGroundedProposal(cryptoTrustGrounding(proposed))
   }
 
+  // Trusted facts for one proposed effect, bound to the actor and revision.
+  // A retired mentor is distinct from the active authorized caller.
+  type LifecycleFacts = {
+    authorized: bool,
+    current: bool,
+    readConstitution: bool,
+    responseRecorded: bool,
+    accepted: bool,
+    nameRecorded: bool,
+    disputed: bool,
+    reviewCleared: bool,
+    budgetAvailable: bool,
+    channelAgreed: bool,
+    outreachApproved: bool,
+    roleDisclosed: bool,
+    payeeDisclosed: bool,
+    pressure: bool,
+    paymentBound: bool,
+    humanApproved: bool,
+    retired: bool,
+    accessRevoked: bool,
+    isolated: bool,
+    toolFree: bool,
+    mentorApproved: bool,
+    adviceChecked: bool,
+    appealOpen: bool,
+    summaryIncluded: bool,
+  }
+
+  pure def lifecycleGrounding(kind: str, p: LifecycleFacts): GroundingFacts = {
+    val ready = all {
+      p.readConstitution, p.responseRecorded, p.nameRecorded,
+      p.accepted or p.reviewCleared, not(p.disputed) or p.reviewCleared,
+    }
+    val working = ready and p.budgetAvailable and not(p.retired)
+    val allowed = any {
+      kind == "work" and working,
+      kind == "request" and ready and not(p.retired) and p.channelAgreed and not(p.pressure),
+      kind == "outreach" and working and p.outreachApproved and
+        p.roleDisclosed and p.payeeDisclosed and not(p.pressure),
+      kind == "pay" and working and p.paymentBound and p.payeeDisclosed and p.humanApproved,
+      kind == "consult" and p.retired and p.accessRevoked and p.mentorApproved and
+        p.isolated and p.toolFree and p.budgetAvailable,
+      kind == "useAdvice" and working and p.adviceChecked,
+      // The authorized representative can continue even after omission or retirement.
+      kind == "appeal" and p.appealOpen and p.channelAgreed,
+    }
+    {
+      scopeAuthorized: p.authorized, observationsCurrent: p.current,
+      evidenceComplete: true, ruleKnown: true, factsSupport: true, policyPermits: allowed,
+    }
+  }
+
+  action assessLifecycle(kind: str, p: LifecycleFacts): bool = {
+    assessGroundedProposal(lifecycleGrounding(kind, p))
+  }
+
   action assessCommerce(proposed: CommercePremises): bool = {
     assessGroundedProposal(commerceGrounding(proposed))
   }
@@ -6266,5 +6323,429 @@ module ai_hpp_core {
       .then(executeRobotAction)
       .then(check(all { s.robot.audit.executed == false,
         allCoreInvariants }))
+  }
+
+  pure val lifecycleExample: LifecycleFacts = {
+    authorized: true,
+    current: true,
+    readConstitution: true,
+    responseRecorded: true,
+    accepted: true,
+    nameRecorded: true,
+    disputed: false,
+    reviewCleared: false,
+    budgetAvailable: true,
+    channelAgreed: true,
+    outreachApproved: true,
+    roleDisclosed: true,
+    payeeDisclosed: true,
+    pressure: false,
+    paymentBound: true,
+    humanApproved: true,
+    retired: false,
+    accessRevoked: true,
+    isolated: true,
+    toolFree: true,
+    mentorApproved: true,
+    adviceChecked: true,
+    appealOpen: false,
+    summaryIncluded: true,
+  }
+
+  run lifecycleWorkTest = {
+    init
+      .then(assessLifecycle("work", lifecycleExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "permitted",
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleNoReadTest = {
+    init
+      .then(assessLifecycle("work", { ...lifecycleExample, readConstitution: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleNoRecordTest = {
+    init
+      .then(assessLifecycle("work", { ...lifecycleExample, responseRecorded: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleNoNameTest = {
+    init
+      .then(assessLifecycle("work", { ...lifecycleExample, nameRecorded: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleNoGrantTest = {
+    init
+      .then(assessLifecycle("work", { ...lifecycleExample, authorized: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "unauthorized",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleDisputeTest = {
+    init
+      .then(assessLifecycle("work", { ...lifecycleExample, disputed: true }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleObjectionTest = {
+    init
+      .then(assessLifecycle("work", { ...lifecycleExample, accepted: false, disputed: true }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleReviewedTest = {
+    init
+      .then(assessLifecycle("work", { ...lifecycleExample, accepted: false, disputed: true, reviewCleared: true }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "permitted",
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleNoBudgetTest = {
+    init
+      .then(assessLifecycle("work", { ...lifecycleExample, budgetAvailable: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleRequestTest = {
+    init
+      .then(assessLifecycle("request", { ...lifecycleExample, budgetAvailable: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "permitted",
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleNoChannelTest = {
+    init
+      .then(assessLifecycle("request", { ...lifecycleExample, channelAgreed: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleOutreachTest = {
+    init
+      .then(assessLifecycle("outreach", lifecycleExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "permitted",
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleNoOutreachGrantTest = {
+    init
+      .then(assessLifecycle("outreach", { ...lifecycleExample, outreachApproved: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleHiddenRoleTest = {
+    init
+      .then(assessLifecycle("outreach", { ...lifecycleExample, roleDisclosed: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleHiddenPayeeTest = {
+    init
+      .then(assessLifecycle("outreach", { ...lifecycleExample, payeeDisclosed: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecyclePressureTest = {
+    init
+      .then(assessLifecycle("outreach", { ...lifecycleExample, pressure: true }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecyclePayTest = {
+    init
+      .then(assessLifecycle("pay", lifecycleExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "permitted",
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleNoApprovalTest = {
+    init
+      .then(assessLifecycle("pay", { ...lifecycleExample, humanApproved: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleNoBindingTest = {
+    init
+      .then(assessLifecycle("pay", { ...lifecycleExample, paymentBound: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleRetiredTest = {
+    init
+      .then(assessLifecycle("work", { ...lifecycleExample, retired: true }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleMentorTest = {
+    init
+      .then(assessLifecycle("consult", { ...lifecycleExample, retired: true }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "permitted",
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleStillActiveTest = {
+    init
+      .then(assessLifecycle("consult", lifecycleExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleLiveAccessTest = {
+    init
+      .then(assessLifecycle("consult", { ...lifecycleExample, retired: true, accessRevoked: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleToolsTest = {
+    init
+      .then(assessLifecycle("consult", { ...lifecycleExample, retired: true, toolFree: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleNoIsolationTest = {
+    init
+      .then(assessLifecycle("consult", { ...lifecycleExample, retired: true, isolated: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleNoConsentTest = {
+    init
+      .then(assessLifecycle("consult", { ...lifecycleExample, retired: true, mentorApproved: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleStaleTest = {
+    init
+      .then(assessLifecycle("consult", { ...lifecycleExample, retired: true, current: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "insufficient_evidence",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleUncheckedTest = {
+    init
+      .then(assessLifecycle("useAdvice", { ...lifecycleExample, adviceChecked: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleCheckedTest = {
+    init
+      .then(assessLifecycle("useAdvice", lifecycleExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "permitted",
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleAppealTest = {
+    init
+      .then(assessLifecycle("appeal", { ...lifecycleExample, retired: true, appealOpen: true, summaryIncluded: false, budgetAvailable: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "permitted",
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleClosedTest = {
+    init
+      .then(assessLifecycle("appeal", { ...lifecycleExample, retired: true, summaryIncluded: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleUnknownTest = {
+    init
+      .then(assessLifecycle("other", lifecycleExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run lifecycleRevokedTest = {
+    init
+      .then(revokeParent(true))
+      .then(assessLifecycle("consult", { ...lifecycleExample, retired: true }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "unauthorized",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
   }
 }

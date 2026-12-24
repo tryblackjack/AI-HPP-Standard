@@ -2,7 +2,7 @@
 
 Status: `ACTIVE_INFORMATIVE`.
 Owner: Repository maintainers
-Last updated: 2026-10-24
+Last updated: 2026-12-24
 
 ## Purpose
 
@@ -255,3 +255,9 @@ network redirects nor Python-to-Quint refinement is proved. The eight executed
 local Python operators are separate from the Quint witness inventory. Authored
 fixture oracles and observed temporary markers cover only the finite contract;
 no browser, model, payment or private runtime was evaluated.
+
+## Agent lifecycle (post-rc.1)
+
+[Lifecycle adapter](README.md#agent-lifecycle-post-rc1) · Map 1.3.10 adds 33
+scenario links under `effectsRequireGroundingAndOversight`. External lifecycle
+facts are assumed, with no new aggregate invariant or runtime claim.
