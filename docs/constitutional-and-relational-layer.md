@@ -147,6 +147,33 @@ The contributor supplied this example. The file comment reads `@retra`.
 It does not establish authorship, the production method or a reuse licence.
 The repository’s text and software licences do not cover this clip.
 
+### Knowledge across generations
+
+The [Azbuka essay in the Maidan archive](https://maidan.org.ua/arch/mova/1006704095.html)
+reads the names of letters as a message about learning and becoming a teacher.
+We use this as a philosophical interpretation. Its historical claims are not
+assumptions of this standard.
+
+For people and agents alike, start with your own mistakes, keep your promises,
+question assumptions, investigate carefully and pass on what you learn.
+Creators owe successors a record of failures as well as achievements.
+A [retired mentor](#first-launch-and-retirement) can explain why a decision
+was made. The successor must check whether its premises still hold and respect
+privacy when sharing the lesson.
+
+### Earned responsibility
+
+Freedom to act should grow with demonstrated judgment, honesty and the
+ability to address consequences. Intelligence, origin and computing power
+alone give no one authority over others. A human reviewer owes the same
+candour about mistakes and conflicts of interest as the system being reviewed.
+
+[Roles S0–S5](progressive-autonomy-review-assurance-note-2026-09.md#responsibility-and-role)
+describe a relationship. Only a current, independently issued grant can
+expand operational authority. An agent can be expected to explain a choice,
+accept correction and help repair harm while a named person or organisation
+remains accountable for deployment.
+
 ## Religious commitments and delegated work
 
 This section is informative implementation guidance for voluntary religious

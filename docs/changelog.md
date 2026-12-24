@@ -2,6 +2,12 @@
 
 Status: `ACTIVE_INFORMATIVE`.
 
+## 2026-12-24 — Earned responsibility (post-rc.1)
+
+- Distinguished [responsibility roles](progressive-autonomy-review-assurance-note-2026-09.md#responsibility-and-role)
+  from A0–A4 permissions. Added an Azbuka reflection, paired honesty checks
+  and 19 executable promotion scenarios. The normative baseline is unchanged.
+
 ## 2026-12-24 — Philosophy of coexistence
 
 - Added [Interview 5237](constitutional-and-relational-layer.md#different-authors-shared-responsibility)

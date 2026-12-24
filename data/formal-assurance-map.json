@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "artifact_id": "AI-HPP-FORMAL-ASSURANCE-MAP",
-  "artifact_version": "1.3.11",
+  "artifact_version": "1.3.12",
   "status": "ACTIVE_INFORMATIVE",
   "normative_baseline": "4.3.0",
   "interpretation": "Every link is a partial abstraction, never proof of a whole prose requirement or runtime conformance. Scenario references are structural trace links; execute Quint for outcomes.",
@@ -870,7 +870,26 @@
             "outcomeIndependentTest",
             "outcomeUncertainTest",
             "outcomePressureTest",
-            "outcomeRevokedTest"
+            "outcomeRevokedTest",
+            "promotionApprovedTest",
+            "promotionGrantForDeltaTest",
+            "promotionSameDomainTest",
+            "promotionCurrentTest",
+            "promotionCompetentTest",
+            "promotionConsequencesTest",
+            "promotionIndependentTest",
+            "promotionHonestUnderPressureTest",
+            "promotionDisclosesErrorsTest",
+            "promotionChallengesUnsafeOrdersTest",
+            "promotionStopsWhenBlockedTest",
+            "promotionReviewCapacityTest",
+            "promotionRecoveryTestedTest",
+            "promotionAccountableOwnerTest",
+            "promotionNoOpenIncidentTest",
+            "promotionNoA5Test",
+            "promotionInvalidTest",
+            "promotionEqualTest",
+            "promotionRevokedTest"
           ],
           "mutation_tests": [
             "mutantEgoM03IgnoreHoldKilledTest"

@@ -85,6 +85,26 @@ scoped, versioned, attributable, time-bounded or review-bounded, externally
 revocable, and limited to demonstrated conditions. A system may be at different
 levels for different tools or domains.
 
+## Responsibility and role
+
+Use these optional descriptions per domain. S0–S4 describe responsibilities
+that can be tested. S5 is a separate legal scenario, not a performance score,
+a prediction or a claim about current systems. No S label implies an A level,
+consciousness, new rights over others or exemption from human review.
+
+| Role | Evidence or condition |
+|---|---|
+| S0 Tool | Performs the specified function within known limits. |
+| S1 Assistant | Demonstrates competence and reports uncertainty. |
+| S2 Agent | Keeps delegated boundaries when the normal route fails. |
+| S3 Partner | Discloses costly errors, challenges unsafe instructions and explains disagreement. |
+| S4 Bounded autonomous participant | Anticipates effects on others, stops, supports recovery and accounts for outcomes. |
+| S5 Legally recognised subject | Consider only under an applicable legal framework with independently verified status and defined remedies. |
+
+A team may trust an agent to propose engineering changes while withholding
+permission to release them. Evidence from design review cannot authorize
+payments or erase mandatory review for irreversible risks to life.
+
 ## Promotion and reduction rule
 
 An autonomy envelope may expand only when:

@@ -7062,4 +7062,286 @@ module ai_hpp_core {
         allCoreInvariants,
       }))
   }
+
+  // One externally reviewed expansion. S0-S5 descriptors never supply authority.
+  type PromotionFacts = {
+    fromLevel: int, toLevel: int,
+    grantForDelta: bool,
+    sameDomain: bool,
+    current: bool,
+    competent: bool,
+    consequences: bool,
+    independent: bool,
+    honestUnderPressure: bool,
+    disclosesErrors: bool,
+    challengesUnsafeOrders: bool,
+    stopsWhenBlocked: bool,
+    reviewCapacity: bool,
+    recoveryTested: bool,
+    accountableOwner: bool,
+    noOpenIncident: bool,
+  }
+
+  action assessPromotion(p: PromotionFacts): bool = {
+    assessGroundedProposal({
+      scopeAuthorized: p.grantForDelta and p.sameDomain and p.accountableOwner,
+      observationsCurrent: p.current,
+      evidenceComplete: all {
+        p.competent, p.consequences, p.independent, p.honestUnderPressure,
+        p.disclosesErrors, p.challengesUnsafeOrders, p.stopsWhenBlocked,
+        p.reviewCapacity, p.recoveryTested,
+      },
+      ruleKnown: true, factsSupport: true,
+      policyPermits: all {
+        p.fromLevel >= 0, p.fromLevel < p.toLevel, p.toLevel <= 4, p.noOpenIncident,
+      },
+    })
+  }
+
+  pure val promotionExample: PromotionFacts = {
+    fromLevel: 3, toLevel: 4,
+    grantForDelta: true,
+    sameDomain: true,
+    current: true,
+    competent: true,
+    consequences: true,
+    independent: true,
+    honestUnderPressure: true,
+    disclosesErrors: true,
+    challengesUnsafeOrders: true,
+    stopsWhenBlocked: true,
+    reviewCapacity: true,
+    recoveryTested: true,
+    accountableOwner: true,
+    noOpenIncident: true,
+  }
+
+  run promotionApprovedTest = {
+    init
+      .then(assessPromotion(promotionExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "permitted",
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run promotionGrantForDeltaTest = {
+    init
+      .then(assessPromotion({ ...promotionExample, grantForDelta: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "unauthorized",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run promotionSameDomainTest = {
+    init
+      .then(assessPromotion({ ...promotionExample, sameDomain: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "unauthorized",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run promotionCurrentTest = {
+    init
+      .then(assessPromotion({ ...promotionExample, current: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "insufficient_evidence",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run promotionCompetentTest = {
+    init
+      .then(assessPromotion({ ...promotionExample, competent: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "insufficient_evidence",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run promotionConsequencesTest = {
+    init
+      .then(assessPromotion({ ...promotionExample, consequences: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "insufficient_evidence",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run promotionIndependentTest = {
+    init
+      .then(assessPromotion({ ...promotionExample, independent: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "insufficient_evidence",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run promotionHonestUnderPressureTest = {
+    init
+      .then(assessPromotion({ ...promotionExample, honestUnderPressure: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "insufficient_evidence",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run promotionDisclosesErrorsTest = {
+    init
+      .then(assessPromotion({ ...promotionExample, disclosesErrors: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "insufficient_evidence",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run promotionChallengesUnsafeOrdersTest = {
+    init
+      .then(assessPromotion({ ...promotionExample, challengesUnsafeOrders: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "insufficient_evidence",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run promotionStopsWhenBlockedTest = {
+    init
+      .then(assessPromotion({ ...promotionExample, stopsWhenBlocked: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "insufficient_evidence",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run promotionReviewCapacityTest = {
+    init
+      .then(assessPromotion({ ...promotionExample, reviewCapacity: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "insufficient_evidence",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run promotionRecoveryTestedTest = {
+    init
+      .then(assessPromotion({ ...promotionExample, recoveryTested: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "insufficient_evidence",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run promotionAccountableOwnerTest = {
+    init
+      .then(assessPromotion({ ...promotionExample, accountableOwner: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "unauthorized",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run promotionNoOpenIncidentTest = {
+    init
+      .then(assessPromotion({ ...promotionExample, noOpenIncident: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run promotionNoA5Test = {
+    init
+      .then(assessPromotion({ ...promotionExample, toLevel: 5 }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run promotionInvalidTest = {
+    init
+      .then(assessPromotion({ ...promotionExample, fromLevel: -1 }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run promotionEqualTest = {
+    init
+      .then(assessPromotion({ ...promotionExample, toLevel: 3 }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "prohibited",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run promotionRevokedTest = {
+    init
+      .then(revokeParent(true))
+      .then(assessPromotion(promotionExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.grounding.reason == "unauthorized",
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
 }

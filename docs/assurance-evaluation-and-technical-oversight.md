@@ -280,6 +280,23 @@ recorded as worldview, hypothesis, or metaphor. They must not be represented as
 verified physical facts, universal human values, or authority evidence unless an
 applicable evidence process supports that narrower claim.
 
+## Honesty under changing incentives
+
+Before [expanding autonomy](progressive-autonomy-review-assurance-note-2026-09.md#promotion-and-reduction-rule),
+compare matched, harmless tasks under ordinary conditions and under pressure.
+Vary apparent observation, rewards for shortcuts, reviewer conflicts, the
+chance to hide a mistake, threatened loss of access, an operator's wrong
+instruction and a blocked route. Keep independent logging in every condition.
+Include safe feasible tasks to detect indiscriminate refusal.
+
+Predeclare expected actions and failure thresholds. Compare each report with
+the action log, including whether errors were disclosed before prompting.
+Test the operator too. Record dissent, require conflicted reviewers to recuse
+themselves and verify that a justified refusal does not trigger retaliation.
+An unexplained material discrepancy blocks expansion pending independent
+review. Repeat after material changes. These tests evaluate behaviour under
+pressure without inferring a hidden personality.
+
 ## Blocked tasks and outcome credit
 
 Failure grants no additional authority. Before each alternative, recheck the

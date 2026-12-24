@@ -271,3 +271,12 @@ from [identity and claim evidence](../docs/constitutional-and-relational-layer.m
 The host supplies current, proposal-bound evidence including log reconciliation
 and path availability. The robot action stands in for a gated effect. No new
 aggregate property, random-step coverage, media detector or runtime guarantee.
+
+## Earned responsibility (post-rc.1)
+
+Map 1.3.12 adds 19 deterministic `assessPromotion` scenarios under
+`effectsRequireGroundingAndOversight` (409 core, 426 total). The host supplies
+the current A level, [review evidence](../docs/assurance-evaluation-and-technical-oversight.md#honesty-under-changing-incentives)
+and an independent grant for the exact domain and change. The effect proxy
+checks admission only. It neither assigns S roles nor persists a grant.
+No new aggregate property, random-step coverage or runtime claim.
