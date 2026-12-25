@@ -2,6 +2,12 @@
 
 Status: `ACTIVE_INFORMATIVE`.
 
+## 2026-12-25 — Collective authority and threshold review (post-rc.1)
+
+- Added a [fictional domestic fleet case](agentic-safety-case-studies.md#eva-180m),
+  a [review record](assurance-evaluation-and-technical-oversight.md#threshold-review)
+  and [21 Quint checks](../formal/README.md#eva-180m).
+
 ## 2026-12-24 — Earned responsibility (post-rc.1)
 
 - Distinguished [responsibility roles](progressive-autonomy-review-assurance-note-2026-09.md#responsibility-and-role)

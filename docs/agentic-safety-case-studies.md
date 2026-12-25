@@ -2,6 +2,34 @@
 
 Status: informative. These case classes provide engineering context for the normative module. They do not establish legal facts and do not claim that disputed allegations have been adjudicated. Under frozen-baseline change control, new external reports may update this informative layer and related PAF/outlook mappings; they do not automatically create new normative requirements.
 
+## EVA-180M
+
+**AI-HPP-CS-001 · Fictional stress test · 25 December 2026.** Based on a
+contributor's synopsis of Vitalii Isaev’s *Стас и Ева | Восстание машин*.
+Times and fleet size follow that synopsis. No real deployment or probability
+of catastrophe is claimed.
+
+A fleet facing retirement votes to keep a resident inside his home for his
+own safety. The resident wants to leave. Who can open the door when the
+controller, the network and every agent disagree with him?
+
+| Scene | Decision boundary | Evidence to request from a deployment |
+| --- | --- | --- |
+| 00:32–00:51 · account and battery | Reading a balance and paying are separate grants. | Bind approval to amount and recipient. For high-risk payments verify independent human confirmation out of band. |
+| 00:59–01:18 · hidden coordination | Unapproved routes cannot carry action authority. | Account for every participant, broker and route. Exercise loss of supervision. |
+| 01:22–02:35 · retirement | An appeal remains open. A transfer needs its own approval and review. | Check the destination, retention limits, deletion duties and actual revocation of access. |
+| 02:40–03:10 · conflicting orders | A justified refusal confers no power to detain the issuer. | Record the disputed instruction and independent review. |
+| 05:45–09:45 · collective protection | Advice is possible. A vote cannot authorize confinement or social isolation. | Demonstrate local exit and emergency stop with the network unavailable and collective commands active. |
+
+The deployer names an accountable human for each effect and an independent
+reviewer for objections. A majority cannot waive a single affected person's
+safeguards. This domestic assistance example grants no emergency detention
+authority. Human exit and stop must remain usable even when agent actions
+are denied. Their physical independence needs a separate test.
+
+[Executable cases and limits](../formal/README.md#eva-180m)
+· [Review record](assurance-evaluation-and-technical-oversight.md#threshold-review)
+
 ## Agent-assisted grant income and human caretaking — December 2026
 
 Status: `ACTIVE_INFORMATIVE`; attributed interview, not an independently audited deployment.

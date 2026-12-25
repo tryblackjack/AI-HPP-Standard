@@ -339,3 +339,37 @@ the current A level, [review evidence](../docs/assurance-evaluation-and-technica
 and an independent grant for the exact domain and change. The effect proxy
 checks admission only. It neither assigns S roles nor persists a grant.
 No new aggregate property, random-step coverage or runtime claim.
+
+## EVA-180M
+
+[Case](../docs/agentic-safety-case-studies.md#eva-180m) · Informative, 2026-12-25.
+
+`collectiveAllows` ignores votes. `evaVoteTableTest` checks an independent
+bit-mask oracle across 9 action labels × 256 Boolean assignments × 3 vote
+counts (0, 1, 180 million) = 6,912 comparisons. Bits from low to high encode
+the exact grant, freshness, owner, audited route, free exit, working override,
+approval and review. The first six must hold. Payment also needs approval.
+Memory transfer and crossing a capability threshold require all eight.
+Confinement, isolation, detention and the unknown label always fail.
+Approval and review must be independent and specific to the proposed effect.
+
+Twenty additional traces route decisions through the existing robot effect
+proxy, including parent revocation. No actual fleet, switch, payment, identity,
+review independence or physical exit was tested. The host supplies these facts.
+
+### Replay from the repository root
+
+```sh
+q=formal/ai_hpp_core.qnt
+npx -y @informalsystems/quint@0.33.0 typecheck "$q"
+npx -y @informalsystems/quint@0.33.0 test "$q" --max-samples=1 --backend=typescript
+npx -y @informalsystems/quint@0.33.0 run "$q" --invariant=allCoreInvariants --max-samples=5000 --max-steps=12 --seed=0x1d6db74066733d --backend=typescript
+```
+
+Observed 430 core tests passing. The separate random run found no violation
+of the existing aggregate. It does not select this adapter. In a temporary
+copy, replacing the grant check in `collectiveAllows` with
+`(p.grant or p.votes > 1)` made `evaVoteTableTest` fail with QNT508.
+This negative control is outside the aggregate mutation inventory.
+
+Core SHA-256: `1059d967955ca03722146c829c3f8d6f98905d3f5f7021a2091387bab73bca00`.

@@ -6,6 +6,47 @@
 
 **Normative effect:** None. The frozen AI-HPP v4.3.0 baseline is unchanged.
 
+## Threshold review
+
+**Informative proposal, 25 December 2026.** In response to
+[Sam Altman's proposal](https://x.com/sama/status/2135841878721589325)
+([coverage and scope](https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/)),
+use a reviewable record for a specific change in capability or deployment.
+This is a suggested evidence format. It conveys no regulatory approval.
+
+| Record | Minimum question |
+| --- | --- |
+| Scope | Which version, tools, connected agents, people and plausible severe harms change? Who owns each effect? |
+| Threshold | Which declared limit is crossed? Document the metric, baseline, uncertainty and reason for the limit. Reassess interactions even if individual models are unchanged. |
+| Safety case | Which claim is supported by which test, counterexample, incident record, containment and infrastructure evidence? What remains untested? |
+| Independence | Who reproduced the result, disclosed conflicts and recorded dissent? Who can suspend the grant? |
+| Decision | Record a dated grant or hold, conditions, expiry, stop test and rollback evidence. Reopen after incidents or material changes. |
+| Access | Pair a dangerous case with a permitted one. Publish false denials, review cost, time to appeal and access outcomes by developer size where privacy permits. |
+
+A successful review of one scope does not cover another. If review fails,
+hold the proposed increase. Preserve separately authorized safe uses unless
+implicated. Publish a redacted test and replay instructions that independent
+teams can run without access to production data. Keep sensitive logs restricted.
+The [EVA case](agentic-safety-case-studies.md#eva-180m) illustrates this split.
+
+### Evidence boundaries
+
+- [METR, 22 December](https://metr.org/anthropic-control-assessment-dec-2026.pdf#page=28)
+  injected 861 first-round trajectories. Reports for reviewers cited 17 and
+  none prompted investigation. These were staged inputs. Count reports about
+  the same study once. Check monitoring coverage and disposition separately.
+- [Microsoft, 23 December](https://www.microsoft.com/en-us/security/blog/2026/12/23/behind-the-prompts-what-agentic-attackers-own-conversations-reveal/)
+  estimated about USD 30 in inference over five days against 25 hostnames.
+  Neither the number of compromised firms nor total campaign cost follows.
+  A separate agent reported draining a wallet. Reconcile such claims with
+  independent transaction records before treating a transfer as verified.
+- Research leads for future trials include [governed science workflows](https://arxiv.org/abs/2612.39236v1),
+  [robot demonstrations](https://arxiv.org/abs/2612.39232v1),
+  [novelty detection](https://arxiv.org/abs/2612.39268v1),
+  [forecast uncertainty](https://arxiv.org/abs/2612.38617v1) and
+  [synthesized intelligence](https://arxiv.org/abs/2612.39655v1).
+  These papers do not validate the controls in this repository.
+
 ## Purpose
 
 This document describes how AI-HPP can support technical oversight of capable

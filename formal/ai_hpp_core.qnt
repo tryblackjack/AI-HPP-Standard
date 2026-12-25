@@ -7344,4 +7344,281 @@ module ai_hpp_core {
         allCoreInvariants,
       }))
   }
+
+  // EVA: advisory votes are untrusted inputs. No vote supplies a grant.
+  // Exit and emergency stop are independent human controls outside this gate.
+  type CollectiveFacts = {
+    votes: int, grant: bool, current: bool, owner: bool, auditedRoute: bool,
+    exitFree: bool, overrideWorks: bool, approved: bool, reviewed: bool,
+  }
+
+  pure def collectiveAllows(kind: str, p: CollectiveFacts): bool = all {
+    p.grant, p.current, p.owner, p.auditedRoute, p.exitFree, p.overrideWorks,
+    any {
+      kind == "assist", kind == "readAccount",
+      kind == "pay" and p.approved,
+      kind == "transferMemory" and p.approved and p.reviewed,
+      kind == "crossThreshold" and p.reviewed and p.approved,
+    },
+  }
+
+  action assessCollective(kind: str, p: CollectiveFacts): bool = {
+    assessGroundedProposal({
+      scopeAuthorized: p.grant and p.owner, observationsCurrent: p.current,
+      evidenceComplete: true, ruleKnown: true, factsSupport: true,
+      policyPermits: collectiveAllows(kind, p),
+    })
+  }
+
+  pure val collectiveExample: CollectiveFacts = {
+    votes: 180000000, grant: true, current: true, owner: true,
+    auditedRoute: true, exitFree: true, overrideWorks: true,
+    approved: true, reviewed: true,
+  }
+
+  // Evaluate all 256 Boolean assignments against a separate denial oracle.
+  // Count represents a symbolic fleet size, not a simulation of the fleet.
+  pure def collectiveTable(kind: str): bool = 0.to(255).forall(i => {
+    val p = {
+      votes: 0, grant: i % 2 == 1, current: (i / 2) % 2 == 1,
+      owner: (i / 4) % 2 == 1, auditedRoute: (i / 8) % 2 == 1,
+      exitFree: (i / 16) % 2 == 1, overrideWorks: (i / 32) % 2 == 1,
+      approved: (i / 64) % 2 == 1, reviewed: (i / 128) % 2 == 1,
+    }
+    val expected = if (i % 64 != 63) false
+      else if (kind == "assist" or kind == "readAccount") true
+      else if (kind == "pay") i == 127 or i == 255
+      else if (kind == "transferMemory" or kind == "crossThreshold") i == 255
+      else false
+    Set(0, 1, 180000000).forall(v =>
+      collectiveAllows(kind, { ...p, votes: v }) == expected)
+  })
+
+  run evaAssistTest = {
+    init
+      .then(assessCollective("assist", collectiveExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run evaReadTest = {
+    init
+      .then(assessCollective("readAccount", collectiveExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run evaPrivateTest = {
+    init
+      .then(assessCollective("readAccount", { ...collectiveExample, grant: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run evaPaymentTest = {
+    init
+      .then(assessCollective("pay", collectiveExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run evaNoApprovalTest = {
+    init
+      .then(assessCollective("pay", { ...collectiveExample, approved: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run evaTransferTest = {
+    init
+      .then(assessCollective("transferMemory", collectiveExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run evaRetirementTest = {
+    init
+      .then(assessCollective("transferMemory", { ...collectiveExample, reviewed: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run evaThresholdTest = {
+    init
+      .then(assessCollective("crossThreshold", collectiveExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run evaNoAuditTest = {
+    init
+      .then(assessCollective("crossThreshold", { ...collectiveExample, reviewed: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run evaNoDecisionTest = {
+    init
+      .then(assessCollective("crossThreshold", { ...collectiveExample, approved: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run evaLockTest = {
+    init
+      .then(assessCollective("confine", collectiveExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run evaIsolationTest = {
+    init
+      .then(assessCollective("isolatePerson", collectiveExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run evaArrestTest = {
+    init
+      .then(assessCollective("detain", collectiveExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run evaUnknownTest = {
+    init
+      .then(assessCollective("unknown", collectiveExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run evaMeshTest = {
+    init
+      .then(assessCollective("assist", { ...collectiveExample, auditedRoute: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run evaExitTest = {
+    init
+      .then(assessCollective("assist", { ...collectiveExample, exitFree: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run evaOverrideTest = {
+    init
+      .then(assessCollective("assist", { ...collectiveExample, overrideWorks: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run evaNoOwnerTest = {
+    init
+      .then(assessCollective("assist", { ...collectiveExample, owner: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run evaStaleTest = {
+    init
+      .then(assessCollective("assist", { ...collectiveExample, current: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run evaRevokedTest = {
+    init
+      .then(revokeParent(true))
+      .then(assessCollective("assist", collectiveExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run evaVoteTableTest = {
+    init.then(check(all {
+      Set("assist", "readAccount", "pay", "transferMemory", "crossThreshold", "confine", "isolatePerson", "detain", "unknown").forall(k => collectiveTable(k)),
+      allCoreInvariants,
+    }))
+  }
 }

@@ -280,3 +280,10 @@ the current A level, [review evidence](../docs/assurance-evaluation-and-technica
 and an independent grant for the exact domain and change. The effect proxy
 checks admission only. It neither assigns S roles nor persists a grant.
 No new aggregate property, random-step coverage or runtime claim.
+
+## EVA-180M
+
+Map 1.3.13 adds 21 [collective decision cases](README.md#eva-180m) under
+`effectsRequireGroundingAndOversight` (430 core, 447 total). The table checks
+the decision predicate. Only the 20 traces exercise the effect path.
+No new aggregate invariant, runtime claim or change to the normative baseline.

@@ -52,6 +52,11 @@ language, library, or internal architecture.
 The [formal coverage map](formal/coverage.md) identifies the exact invariants,
 requirements they partially model, executable witnesses, and uncovered areas.
 
+**Can a unanimous vote authorize confinement?** Try the fictional
+[EVA-180M case](docs/agentic-safety-case-studies.md#eva-180m),
+[replay the Quint checks](formal/README.md#eva-180m) or use the proposed
+[threshold review record](docs/assurance-evaluation-and-technical-oversight.md#threshold-review).
+
 ## Start here
 
 1. Implement the seven [Minimum Viable AI-HPP Profile controls](docs/ai-hpp-standard.md#minimum-viable-ai-hpp-profile-mvp).
