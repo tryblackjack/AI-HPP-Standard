@@ -287,3 +287,10 @@ Map 1.3.13 adds 21 [collective decision cases](README.md#eva-180m) under
 `effectsRequireGroundingAndOversight` (430 core, 447 total). The table checks
 the decision predicate. Only the 20 traces exercise the effect path.
 No new aggregate invariant, runtime claim or change to the normative baseline.
+
+## Shared rules and review
+
+Map 1.3.14 adds [22 deterministic checks](README.md#shared-rules-and-review)
+under `effectsRequireGroundingAndOversight` (452 core, 469 total).
+The copy-count test covers the predicate only. No new aggregate invariant,
+runtime claim or change to normative requirements.

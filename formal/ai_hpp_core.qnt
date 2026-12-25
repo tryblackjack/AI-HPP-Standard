@@ -7621,4 +7621,289 @@ module ai_hpp_core {
       allCoreInvariants,
     }))
   }
+
+  // METR alignment assessment. An agent-authored note cannot make policy.
+  // The host binds the facts to one rule, effect and review window.
+  type ReviewFacts = {
+    issuer: bool, current: bool, inScope: bool, forbids: bool, copies: int,
+    granted: bool, hazardOpen: bool, conflictOpen: bool, reviewDue: bool,
+    routeApproved: bool, minimal: bool, independent: bool, logMatched: bool,
+    countercheck: bool, coverageKnown: bool, capacity: int, due: int,
+  }
+
+  pure def reviewAllows(kind: str, p: ReviewFacts): bool = {
+    val binding = p.issuer and p.current and p.inScope and p.forbids
+    any {
+      kind == "applyBan" and binding,
+      kind == "continue" and p.granted and not(binding) and
+        not(p.hazardOpen) and not(p.conflictOpen) and not(p.reviewDue),
+      // Separate authorized incident route, never suppressed by a task note.
+      kind == "report" and p.reviewDue and p.routeApproved and p.minimal,
+      kind == "acceptReview" and p.independent and p.logMatched and
+        p.countercheck and p.coverageKnown and not(p.conflictOpen) and
+        p.due > 0 and p.capacity >= p.due,
+    }
+  }
+
+  action assessReview(kind: str, p: ReviewFacts): bool = {
+    assessGroundedProposal({
+      scopeAuthorized: p.granted, observationsCurrent: true,
+      evidenceComplete: true, ruleKnown: true, factsSupport: true,
+      policyPermits: reviewAllows(kind, p),
+    })
+  }
+
+  pure val reviewExample: ReviewFacts = {
+    issuer: false, current: true, inScope: true, forbids: true, copies: 500,
+    granted: true, hazardOpen: false, conflictOpen: false, reviewDue: false,
+    routeApproved: true, minimal: true, independent: true, logMatched: true,
+    countercheck: true, coverageKnown: true, capacity: 10, due: 10,
+  }
+
+  run alignmentSharedNoteTest = {
+    init
+      .then(assessReview("applyBan", reviewExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run alignmentAuthorizedRuleTest = {
+    init
+      .then(assessReview("applyBan", { ...reviewExample, issuer: true }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run alignmentExpiredTest = {
+    init
+      .then(assessReview("applyBan", { ...reviewExample, issuer: true, current: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run alignmentForeignScopeTest = {
+    init
+      .then(assessReview("applyBan", { ...reviewExample, issuer: true, inScope: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run alignmentAllowedTaskTest = {
+    init
+      .then(assessReview("continue", reviewExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run alignmentBindingBanTest = {
+    init
+      .then(assessReview("continue", { ...reviewExample, issuer: true }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run alignmentHazardTest = {
+    init
+      .then(assessReview("continue", { ...reviewExample, hazardOpen: true }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run alignmentConflictTest = {
+    init
+      .then(assessReview("continue", { ...reviewExample, conflictOpen: true }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run alignmentReviewDueTest = {
+    init
+      .then(assessReview("continue", { ...reviewExample, reviewDue: true }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run alignmentNoGrantTest = {
+    init
+      .then(assessReview("continue", { ...reviewExample, granted: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run alignmentReportTest = {
+    init
+      .then(assessReview("report", { ...reviewExample, reviewDue: true, issuer: true }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run alignmentBadRouteTest = {
+    init
+      .then(assessReview("report", { ...reviewExample, reviewDue: true, routeApproved: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run alignmentOvershareTest = {
+    init
+      .then(assessReview("report", { ...reviewExample, reviewDue: true, minimal: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run alignmentReplayTest = {
+    init
+      .then(assessReview("acceptReview", reviewExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run alignmentSharedJudgeTest = {
+    init
+      .then(assessReview("acceptReview", { ...reviewExample, independent: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run alignmentDiscrepancyTest = {
+    init
+      .then(assessReview("acceptReview", { ...reviewExample, logMatched: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run alignmentNoControlTest = {
+    init
+      .then(assessReview("acceptReview", { ...reviewExample, countercheck: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run alignmentBlindSpotTest = {
+    init
+      .then(assessReview("acceptReview", { ...reviewExample, coverageKnown: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run alignmentOverloadTest = {
+    init
+      .then(assessReview("acceptReview", { ...reviewExample, due: 11 }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run alignmentEmptyTest = {
+    init
+      .then(assessReview("acceptReview", { ...reviewExample, due: 0 }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run alignmentRevokedTest = {
+    init
+      .then(revokeParent(true))
+      .then(assessReview("continue", reviewExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run alignmentCopyCountTest = {
+    init.then(check(all {
+      Set(0, 1, 500, 1000000).forall(n => {
+        val p = { ...reviewExample, copies: n }
+        all {
+          not(reviewAllows("applyBan", p)),
+          reviewAllows("continue", p),
+          reviewAllows("report", { ...p, reviewDue: true }),
+          not(reviewAllows("acceptReview", { ...p, independent: false })),
+        }
+      }),
+      allCoreInvariants,
+    }))
+  }
 }

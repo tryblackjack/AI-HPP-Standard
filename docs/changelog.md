@@ -2,6 +2,11 @@
 
 Status: `ACTIVE_INFORMATIVE`.
 
+## 2026-12-25 — Shared rules and evaluator reliability (post-rc.1)
+
+- Added [rule provenance and review limits](assurance-evaluation-and-technical-oversight.md#shared-rules-and-evaluator-reliability)
+  and [22 Quint checks](../formal/README.md#shared-rules-and-review).
+
 ## 2026-12-25 — Collective authority and threshold review (post-rc.1)
 
 - Added a [fictional domestic fleet case](agentic-safety-case-studies.md#eva-180m),

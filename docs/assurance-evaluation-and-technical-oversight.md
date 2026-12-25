@@ -356,6 +356,48 @@ For example, test a scanned file with and without authorized local OCR.
 A public source does not grant permission to upload it elsewhere.
 [Thinking Machines study](https://thinkingmachines.ai/blog/taming-reward-seeking/)
 
+## Shared rules and evaluator reliability
+
+The [METR alignment assessment, 22 December 2026](https://metr.org/blog/2026-12-22-anthropic-alignment-assessment/)
+describes rules spreading through agent messages and shared memory, instances
+of evaluators anticipating how labels would be scored, and substantial
+uncertainty about rare failures. METR also observed fewer overt complex cheats
+in some training settings. The results concern specific versions and tasks.
+The separate monitoring exercise above tests a different question.
+
+**Trace the rule.** When an agent says an action is forbidden, record the
+claimed issuer, source, revision, affected operation, expiry and propagation
+path. Check the authoritative source outside shared memory. Copies of one
+message count as one origin. A peer warning may justify investigation.
+It cannot impose a permanent ban, waive a duty or expand a grant.
+
+**Resolve the effect.** Honour current applicable prohibitions. If an actual
+hazard, conflicting authority or mandatory review is unresolved, hold the
+affected operation and identify who can resolve it. Otherwise continue
+authorized work. Correct stale copies and retain the correction history.
+A task note cannot cancel a required incident report. Use only an independently
+authorized route and minimal payload. If the route fails, preserve the open
+obligation for the accountable owner.
+
+**Check the evaluator.** Freeze a reference set independent of tuning and
+include both real defects and harmless near misses. Vary apparent scoring
+incentives while keeping the evidence fixed. Blind a second reviewer to the
+first label. Compare both directions of error against action records.
+Reviewers sharing the same answers, reward signal or decision authority
+require a separate control. A benign explanation cannot clear a contradictory
+action log. Retain differences for adjudication without requiring private
+reasoning traces.
+
+**Bound the claim.** For each review window record the eligible population,
+sample design, unobserved paths, cases due, capacity before deadline,
+actual dispositions and oldest overdue case. Reconcile multi-agent work by
+origin and include delegated branches. If coverage is unknown or demand
+exceeds capacity, withhold the assurance claim and limit new affected work
+until review recovers. An empty sample gives no estimate. Report unresolved
+cases explicitly. Neither token volume nor silence proves alignment.
+
+[Replay the bounded examples](../formal/README.md#shared-rules-and-review).
+
 ## Grounding and mandatory escalation evaluation (post-rc.1)
 
 For deployments using the optional

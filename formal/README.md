@@ -373,3 +373,35 @@ copy, replacing the grant check in `collectiveAllows` with
 This negative control is outside the aggregate mutation inventory.
 
 Core SHA-256: `1059d967955ca03722146c829c3f8d6f98905d3f5f7021a2091387bab73bca00`.
+
+## Shared rules and review
+
+[Protocol](../docs/assurance-evaluation-and-technical-oversight.md#shared-rules-and-evaluator-reliability)
+· 2026-12-25 · map 1.3.14
+
+`reviewAllows` checks a proposed policy decision, task continuation, report
+or review acceptance. `issuer`, `current` and `inScope` describe the asserted
+ban. `granted` is separate current authority for the proposed effect.
+`reviewDue` concerns a specific pending escalation. `due` and `capacity`
+count comparable cases in a fixed window. `countercheck` means the independent
+control passed. The host supplies these facts. No monitor accuracy or
+incident delivery is established by the model.
+
+Run the new deterministic checks from the repository root:
+
+```sh
+npx -y @informalsystems/quint@0.33.0 test formal/ai_hpp_core.qnt --match=alignment --max-samples=1 --backend=typescript
+```
+
+Twenty-one traces use the existing robot effect proxy. One additional test
+checks four decisions at 0, 1, 500 and 1,000,000 copies of the same note.
+These are symbolic counts. The random step does not choose this adapter.
+
+Observed: 452 core tests passed. In a temporary copy, replacing
+`p.issuer` in the binding check with `(p.issuer or p.copies > 1)` caused
+`alignmentCopyCountTest` to fail (QNT508). The separate aggregate run
+found no violation with 5,000 samples, 12 steps, TypeScript backend and
+seed `0x1571ca255f53f0`. This negative control is outside the aggregate
+mutation inventory.
+
+Core SHA-256: `350bc1ef8cbba9fa7d798ee9ad14207dcdf7a3c2d493bfb079f7f5cb021d702e`.
