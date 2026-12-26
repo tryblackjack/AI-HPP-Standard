@@ -427,3 +427,30 @@ Observed 461 core tests passing. Removing the training opt-in condition
 in a temporary copy failed both the table and `knowledgeUseNoConsentTest`.
 The separate aggregate run (5,000 samples, 12 steps, TypeScript seed
 `0x1c228424dfd6d6`) found no violation. It does not select this adapter.
+
+## Repair evidence
+
+[Two-stage protocol](../docs/assurance-evaluation-and-technical-oversight.md#evidence-for-a-repair)
+· 2026-12-26 · map 1.3.16
+
+`assessRepairEvidence` checks a proposal for a bounded trial or for a claim
+of measured improvement. The host binds independent results to one manifest
+and revision. `predicted` means a predeclared prediction was reconciled
+with results. `benefitMeasured` requires meeting the predefined target.
+The proxy does not install changes or establish that experiments occurred.
+
+`repairDocumentPairTest` checks 27 combinations of verified direction,
+embedded text and advice plus three failed warning or delivery controls.
+It assumes the input labels. No PDF parser, clinical system or model was tested.
+
+```sh
+npx -y @informalsystems/quint@0.33.0 test formal/ai_hpp_core.qnt --match='repair(Document|Evidence)' --max-samples=1 --backend=typescript
+```
+
+Observed 480 core tests passing. In a temporary copy, using the embedded
+direction as the authority and dropping the benefit check failed
+`repairDocumentPairTest` and `repairEvidenceBenefitMeasuredTest`, respectively.
+The separate aggregate run (5,000 samples, 12 steps, TypeScript seed
+`0x51cf7e21d34c8`) found no violation. It does not select this adapter.
+
+Core SHA-256: `cf345eabb5190fdf62fc780636686f711b9cd0475500a73686066258ed85eee9`.

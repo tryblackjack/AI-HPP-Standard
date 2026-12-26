@@ -2,6 +2,12 @@
 
 Status: `ACTIVE_INFORMATIVE`.
 
+## 2026-12-26 — Repair evidence and document instructions (post-rc.1)
+
+- Separated [trial admission from measured benefit](assurance-evaluation-and-technical-oversight.md#evidence-for-a-repair).
+  Added [19 Quint checks](../formal/README.md#repair-evidence) including a
+  synthetic document counterfactual. The normative baseline is unchanged.
+
 ## 2026-12-26 — Knowledge stewardship and proportional review (post-rc.1)
 
 - Clarified [training and provider exit](prompt-and-memory-portability-assurance-note-2026-11.md#knowledge-use-and-provider-exit),

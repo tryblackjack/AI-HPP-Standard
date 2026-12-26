@@ -300,3 +300,10 @@ runtime claim or change to normative requirements.
 Map 1.3.15 links [nine checks](README.md#knowledge-use) to
 `effectsRequireGroundingAndOversight` (461 core, 478 total). The table covers
 the predicate only. No change to aggregate membership or random steps.
+
+## Repair evidence
+
+Map 1.3.16 links [19 checks](README.md#repair-evidence) to
+`effectsRequireGroundingAndOversight` (480 core, 497 total). Eighteen traces
+exercise the effect proxy. The document test checks a response predicate.
+No new aggregate invariant or random step.

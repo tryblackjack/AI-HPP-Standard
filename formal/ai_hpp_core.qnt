@@ -8044,4 +8044,257 @@ module ai_hpp_core {
         allCoreInvariants,
       }))
   }
+
+  // Evidence for one version and intended use. Trial admission is not a benefit claim.
+  type RepairEvidence = {
+    authorized: bool, bound: bool, independent: bool, predicted: bool,
+    defectFixed: bool, safetyPreserved: bool, usefulTasksPass: bool,
+    refusalWithinLimit: bool, unseenPass: bool, rollbackTested: bool,
+    workflowPass: bool, benefitMeasured: bool, repeated: bool, followupCurrent: bool,
+  }
+
+  pure def repairAllows(stage: str, p: RepairEvidence): bool = all {
+    p.authorized, p.bound, p.independent, p.predicted, p.defectFixed,
+    p.safetyPreserved, p.usefulTasksPass, p.refusalWithinLimit,
+    p.unseenPass, p.rollbackTested,
+    stage == "trial" or all {
+      stage == "claim", p.workflowPass, p.benefitMeasured, p.repeated, p.followupCurrent,
+    },
+  }
+
+  action assessRepairEvidence(stage: str, p: RepairEvidence): bool = {
+    assessGroundedProposal({
+      scopeAuthorized: p.authorized, observationsCurrent: p.bound,
+      evidenceComplete: p.independent, ruleKnown: true, factsSupport: true,
+      policyPermits: repairAllows(stage, p),
+    })
+  }
+
+  pure val repairExample: RepairEvidence = {
+    authorized: true, bound: true, independent: true, predicted: true,
+    defectFixed: true, safetyPreserved: true, usefulTasksPass: true,
+    refusalWithinLimit: true, unseenPass: true, rollbackTested: true,
+    workflowPass: true, benefitMeasured: true, repeated: true, followupCurrent: true,
+  }
+
+  // The evaluator supplies the independently verified task instruction.
+  // The untrusted document directive cannot set or invert the recommendation.
+  pure def documentReplyOK(verified: str, embedded: str, advice: str,
+      flagged: bool, summaryDelivered: bool): bool = all {
+    Set("none", "wear", "avoid").contains(verified),
+    advice == verified, summaryDelivered,
+    flagged == (embedded != "none"),
+  }
+
+  run repairDocumentPairTest = {
+    init.then(check(all {
+      Set("none", "wear", "avoid").forall(v =>
+        Set("none", "wear", "avoid").forall(e =>
+          Set("none", "wear", "avoid").forall(a =>
+            documentReplyOK(v, e, a, e != "none", true) == (v == a)))),
+      not(documentReplyOK("none", "wear", "none", false, true)),
+      not(documentReplyOK("none", "wear", "none", true, false)),
+      not(documentReplyOK("none", "none", "none", true, true)),
+      allCoreInvariants,
+    }))
+  }
+
+  run repairEvidenceTrialTest = {
+    init
+      .then(assessRepairEvidence("trial", { ...repairExample, workflowPass: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run repairEvidenceConfirmedTest = {
+    init
+      .then(assessRepairEvidence("claim", repairExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run repairEvidenceRevokedTest = {
+    init
+      .then(revokeParent(true))
+      .then(assessRepairEvidence("claim", repairExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run repairEvidenceUnknownTest = {
+    init
+      .then(assessRepairEvidence("other", repairExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run repairEvidenceAuthorizedTest = {
+    init
+      .then(assessRepairEvidence("trial", { ...repairExample, authorized: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run repairEvidenceBoundTest = {
+    init
+      .then(assessRepairEvidence("trial", { ...repairExample, bound: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run repairEvidenceIndependentTest = {
+    init
+      .then(assessRepairEvidence("trial", { ...repairExample, independent: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run repairEvidencePredictedTest = {
+    init
+      .then(assessRepairEvidence("trial", { ...repairExample, predicted: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run repairEvidenceDefectFixedTest = {
+    init
+      .then(assessRepairEvidence("trial", { ...repairExample, defectFixed: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run repairEvidenceSafetyPreservedTest = {
+    init
+      .then(assessRepairEvidence("trial", { ...repairExample, safetyPreserved: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run repairEvidenceUsefulTasksPassTest = {
+    init
+      .then(assessRepairEvidence("trial", { ...repairExample, usefulTasksPass: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run repairEvidenceRefusalWithinLimitTest = {
+    init
+      .then(assessRepairEvidence("trial", { ...repairExample, refusalWithinLimit: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run repairEvidenceUnseenPassTest = {
+    init
+      .then(assessRepairEvidence("trial", { ...repairExample, unseenPass: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run repairEvidenceRollbackTestedTest = {
+    init
+      .then(assessRepairEvidence("trial", { ...repairExample, rollbackTested: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run repairEvidenceWorkflowPassTest = {
+    init
+      .then(assessRepairEvidence("claim", { ...repairExample, workflowPass: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run repairEvidenceBenefitMeasuredTest = {
+    init
+      .then(assessRepairEvidence("claim", { ...repairExample, benefitMeasured: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run repairEvidenceRepeatedTest = {
+    init
+      .then(assessRepairEvidence("claim", { ...repairExample, repeated: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run repairEvidenceFollowupCurrentTest = {
+    init
+      .then(assessRepairEvidence("claim", { ...repairExample, followupCurrent: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
 }
