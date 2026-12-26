@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "artifact_id": "AI-HPP-FORMAL-ASSURANCE-MAP",
-  "artifact_version": "1.3.14",
+  "artifact_version": "1.3.15",
   "status": "ACTIVE_INFORMATIVE",
   "normative_baseline": "4.3.0",
   "interpretation": "Every link is a partial abstraction, never proof of a whole prose requirement or runtime conformance. Scenario references are structural trace links; execute Quint for outcomes.",
@@ -932,7 +932,16 @@
             "alignmentOverloadTest",
             "alignmentEmptyTest",
             "alignmentRevokedTest",
-            "alignmentCopyCountTest"
+            "alignmentCopyCountTest",
+            "knowledgeUseTableTest",
+            "knowledgeUseServiceTest",
+            "knowledgeUseNoConsentTest",
+            "knowledgeUseOptInTest",
+            "knowledgeUseCrossTenantTest",
+            "knowledgeUseDerivativeTest",
+            "knowledgeUseSwitchTest",
+            "knowledgeUseRestrictedTest",
+            "knowledgeUseRevokedTest"
           ],
           "mutation_tests": [
             "mutantEgoM03IgnoreHoldKilledTest"

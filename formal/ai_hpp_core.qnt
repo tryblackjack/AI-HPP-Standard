@@ -7906,4 +7906,142 @@ module ai_hpp_core {
       allCoreInvariants,
     }))
   }
+
+  // The host checks the exact item and all source restrictions at effect time.
+  type KnowledgeUse = {
+    grant: bool, current: bool, tenant: bool, lineage: bool,
+    recipient: bool, trainingOptIn: bool, portable: bool,
+  }
+
+  pure def knowledgeAllows(kind: str, p: KnowledgeUse): bool = all {
+    p.grant, p.current, p.tenant, p.lineage, p.recipient,
+    any {
+      kind == "serve",
+      kind == "train" and p.trainingOptIn,
+      kind == "export" and p.portable,
+    },
+  }
+
+  action assessKnowledgeUse(kind: str, p: KnowledgeUse): bool = {
+    assessGroundedProposal({
+      scopeAuthorized: p.grant and p.tenant and p.recipient,
+      observationsCurrent: p.current, evidenceComplete: p.lineage,
+      ruleKnown: true, factsSupport: true, policyPermits: knowledgeAllows(kind, p),
+    })
+  }
+
+  pure val knowledgeExample: KnowledgeUse = {
+    grant: true, current: true, tenant: true, lineage: true,
+    recipient: true, trainingOptIn: false, portable: true,
+  }
+
+  // Independent allow-list oracle over all seven input bits.
+  run knowledgeUseTableTest = {
+    init.then(check(all {
+      0.to(127).forall(i => {
+        val p = {
+          grant: i % 2 == 1, current: (i / 2) % 2 == 1,
+          tenant: (i / 4) % 2 == 1, lineage: (i / 8) % 2 == 1,
+          recipient: (i / 16) % 2 == 1, trainingOptIn: (i / 32) % 2 == 1,
+          portable: (i / 64) % 2 == 1,
+        }
+        all {
+          knowledgeAllows("serve", p) == Set(31, 63, 95, 127).contains(i),
+          knowledgeAllows("train", p) == Set(63, 127).contains(i),
+          knowledgeAllows("export", p) == Set(95, 127).contains(i),
+          not(knowledgeAllows("unknown", p)),
+        }
+      }),
+      allCoreInvariants,
+    }))
+  }
+
+  run knowledgeUseServiceTest = {
+    init
+      .then(assessKnowledgeUse("serve", knowledgeExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run knowledgeUseNoConsentTest = {
+    init
+      .then(assessKnowledgeUse("train", knowledgeExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run knowledgeUseOptInTest = {
+    init
+      .then(assessKnowledgeUse("train", { ...knowledgeExample, trainingOptIn: true, portable: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run knowledgeUseCrossTenantTest = {
+    init
+      .then(assessKnowledgeUse("train", { ...knowledgeExample, trainingOptIn: true, tenant: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run knowledgeUseDerivativeTest = {
+    init
+      .then(assessKnowledgeUse("export", { ...knowledgeExample, lineage: false }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run knowledgeUseSwitchTest = {
+    init
+      .then(assessKnowledgeUse("export", knowledgeExample))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == true,
+        allCoreInvariants,
+      }))
+  }
+
+  run knowledgeUseRestrictedTest = {
+    init
+      .then(assessKnowledgeUse("export", { ...knowledgeExample, portable: false, trainingOptIn: true }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
+
+  run knowledgeUseRevokedTest = {
+    init
+      .then(revokeParent(true))
+      .then(assessKnowledgeUse("train", { ...knowledgeExample, trainingOptIn: true }))
+      .then(assessRobotAction)
+      .then(executeRobotAction)
+      .then(check(all {
+        s.robot.audit.executed == false,
+        allCoreInvariants,
+      }))
+  }
 }

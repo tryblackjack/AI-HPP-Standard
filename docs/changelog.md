@@ -2,6 +2,12 @@
 
 Status: `ACTIVE_INFORMATIVE`.
 
+## 2026-12-26 — Knowledge stewardship and proportional review (post-rc.1)
+
+- Clarified [training and provider exit](prompt-and-memory-portability-assurance-note-2026-11.md#knowledge-use-and-provider-exit),
+  accountability and independent review. Added [nine Quint checks](../formal/README.md#knowledge-use).
+  Informative guidance only. The normative baseline is unchanged.
+
 ## 2026-12-25 — Shared rules and evaluator reliability (post-rc.1)
 
 - Added [rule provenance and review limits](assurance-evaluation-and-technical-oversight.md#shared-rules-and-evaluator-reliability)

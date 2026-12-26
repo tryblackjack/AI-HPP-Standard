@@ -4,7 +4,7 @@
 
 **Date:** 2026-10-15
 
-**Last updated:** 2026-12-24
+**Last updated:** 2026-12-26
 
 **Normative effect:** None. The frozen AI-HPP v4.3.0 baseline is unchanged.
 
@@ -173,6 +173,16 @@ describe a relationship. Only a current, independently issued grant can
 expand operational authority. An agent can be expected to explain a choice,
 accept correction and help repair harm while a named person or organisation
 remains accountable for deployment.
+
+### Shared responsibility and knowledge stewardship
+
+People and organisations should retain control over knowledge they are
+entitled to use and share. Protect life, human agency and access to the
+benefits of innovation across generations. Apply the same [review criteria](assurance-evaluation-and-technical-oversight.md#threshold-review)
+to developers, providers, operators and users in proportion to their actual
+control and foreseeable impact. Record who can prevent, investigate and
+remedy harm at each handoff. A successful assessment alone neither settles
+liability nor excuses a failure to act.
 
 ## Religious commitments and delegated work
 

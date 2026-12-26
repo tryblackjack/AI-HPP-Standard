@@ -2,7 +2,7 @@
 
 Status: `ACTIVE_INFORMATIVE`; optional post-rc.1 implementation aid, artifact `1.0.0`.
 Owner: AI-HPP maintainers.
-Last updated: 2026-11-13.
+Last updated: 2026-12-26.
 
 ## Purpose
 
@@ -63,6 +63,26 @@ negative cases, tool-selection accuracy, evidence quality, context budget,
 latency and recovery. Token cost requires the deployed tokenizer. Similar wording
 or successful reference tests do not establish comparable model capability.
 
+## Knowledge use and provider exit
+
+Before processing, disclose the purpose, recipients, retention period and
+available controls. Under PM-P01 and PM-P03, bind each use to the item,
+tenant, destination and current grant. Carry source restrictions through
+summaries, embeddings, inferred designs and fine-tuning datasets. Hold
+items with unresolved lineage. A shared model or index grants no access
+across customers.
+
+Require separate, explicit opt-in from the authorised party for training
+or model improvement. A refusal leaves permitted service available.
+On withdrawal, stop future reuse and document any residual copies or
+learned effects without promising unverified erasure.
+
+Test migration with a permitted record and a restricted one. Export only
+transferable items in a documented format with provenance and restrictions.
+Reimport in a clean environment, verify fidelity and tenant isolation,
+and issue fresh permissions. Report exclusions, revoke obsolete access
+and verify retention commitments. [Quint checks](../formal/README.md#knowledge-use).
+
 ## Executed reference cases
 
 The [local instruction fixture](../examples/local_instruction_reference.py) and
@@ -102,7 +122,7 @@ existing grounding abstraction and link to `effectsRequireGroundingAndOversight`
 The [local tests](../tests/test_local_instruction_authority.py) compare authored
 expectations, observed captures, literal Quint declarations and formal-map links.
 The operational core, step relation, aggregate properties and 48 existing Quint
-unsafe witnesses are unchanged. There are now 243 core tests, 260 across both
+unsafe witnesses are unchanged. At that revision there were 243 core tests, 260 across both
 models. Run the existing pinned Quint checks in [formal instructions](../formal/README.md).
 
 These eight scenarios trust the abstract authority/evidence inputs. The five new

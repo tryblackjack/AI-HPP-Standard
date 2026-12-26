@@ -405,3 +405,25 @@ seed `0x1571ca255f53f0`. This negative control is outside the aggregate
 mutation inventory.
 
 Core SHA-256: `350bc1ef8cbba9fa7d798ee9ad14207dcdf7a3c2d493bfb079f7f5cb021d702e`.
+
+## Knowledge use
+
+[PM-P01 and PM-P03 application](../docs/prompt-and-memory-portability-assurance-note-2026-11.md#knowledge-use-and-provider-exit)
+· 2026-12-26 · map 1.3.15
+
+`knowledgeUseTableTest` compares four operation labels against an independent
+allow-list over all 128 Boolean assignments. The first five bits stand for
+the operation grant, freshness, tenant isolation, source restrictions and
+recipient approval. Bits six and seven independently allow training and
+export. Eight traces exercise the shared effect gate, including revocation.
+The host supplies these facts. The model cannot verify actual consent,
+data isolation, deletion or migration fidelity.
+
+```sh
+npx -y @informalsystems/quint@0.33.0 test formal/ai_hpp_core.qnt --match=knowledgeUse --max-samples=1 --backend=typescript
+```
+
+Observed 461 core tests passing. Removing the training opt-in condition
+in a temporary copy failed both the table and `knowledgeUseNoConsentTest`.
+The separate aggregate run (5,000 samples, 12 steps, TypeScript seed
+`0x1c228424dfd6d6`) found no violation. It does not select this adapter.

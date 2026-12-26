@@ -19,9 +19,16 @@ This is a suggested evidence format. It conveys no regulatory approval.
 | Scope | Which version, tools, connected agents, people and plausible severe harms change? Who owns each effect? |
 | Threshold | Which declared limit is crossed? Document the metric, baseline, uncertainty and reason for the limit. Reassess interactions even if individual models are unchanged. |
 | Safety case | Which claim is supported by which test, counterexample, incident record, containment and infrastructure evidence? What remains untested? |
-| Independence | Who reproduced the result, disclosed conflicts and recorded dissent? Who can suspend the grant? |
+| Independence | Who reproduced the result and recorded dissent? Disclose funding and conflicts, document recusals and name the independent appeal and suspension authorities. |
 | Decision | Record a dated grant or hold, conditions, expiry, stop test and rollback evidence. Reopen after incidents or material changes. |
 | Access | Pair a dangerous case with a permitted one. Publish false denials, review cost, time to appeal and access outcomes by developer size where privacy permits. |
+
+Test whether a smaller team can demonstrate equivalent protection using
+local, cloud or hybrid infrastructure. Identify any single provider,
+compute facility or reviewer whose withdrawal would prevent safe operation
+or independent scrutiny. Justify restrictions against the specific risk and
+record the least burdensome effective alternative, including a tested
+[provider exit](prompt-and-memory-portability-assurance-note-2026-11.md#knowledge-use-and-provider-exit).
 
 A successful review of one scope does not cover another. If review fails,
 hold the proposed increase. Preserve separately authorized safe uses unless
