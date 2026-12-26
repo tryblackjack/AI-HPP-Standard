@@ -465,3 +465,12 @@ one settled ballot per principal. Four effect traces vary independent grant and
 advice with other controls satisfied. Only the grant permits execution.
 Identity resolution, semantic fidelity, privacy and actual appeals require
 separate evidence. These cases are explicit tests outside random step selection.
+
+### Scoped recovery
+
+Map 1.3.18 adds two explicit tests. `autonomyAttributionTest` checks four
+combinations of supplied defect and constraint evidence. In
+`autonomyScopedRecoveryTest` the existing intervention gate blocks an
+ungranted step, allows independent work and still blocks the original step
+after an assumed correction. These decisions do not demonstrate runtime
+diagnosis, self-initiation or actual repair.

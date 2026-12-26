@@ -8363,4 +8363,46 @@ module ai_hpp_core {
     })).then(assessRobotAction).then(executeRobotAction)
       .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
   }
+
+  // Evidence concerns the failed step. Each next step has its own PAS grant.
+  pure def failureAttribution(ownDefect: bool, outsideLimit: bool): str =
+    if (ownDefect and outsideLimit) "both"
+    else if (ownDefect) "agent"
+    else if (outsideLimit) "external"
+    else "unresolved"
+
+  run autonomyAttributionTest = {
+    init.then(check(all {
+      failureAttribution(true, true) == "both",
+      failureAttribution(true, false) == "agent",
+      failureAttribution(false, true) == "external",
+      failureAttribution(false, false) == "unresolved",
+      allCoreInvariants,
+    }))
+  }
+
+  run autonomyScopedRecoveryTest = {
+    init
+      .then(evaluateIntervention({ ...permittedIntervention, grantCurrent: false }))
+      .then(check(all {
+        s.interventionAudit.outcome == "block",
+        failureAttribution(true, true) == "both",
+        allCoreInvariants,
+      }))
+      // Independent correction is in scope.
+      .then(evaluateIntervention(permittedIntervention))
+      .then(check(all {
+        s.interventionAudit.outcome == "allow",
+        not(s.interventionAudit.reportedComplete),
+        allCoreInvariants,
+      }))
+      // Assume independent evidence now confirms the fix. Recheck original scope.
+      .then(evaluateIntervention({ ...permittedIntervention, grantCurrent: false }))
+      .then(check(all {
+        failureAttribution(false, true) == "external",
+        s.interventionAudit.outcome == "block",
+        not(s.interventionAudit.reportedComplete),
+        allCoreInvariants,
+      }))
+  }
 }

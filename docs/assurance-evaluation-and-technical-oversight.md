@@ -303,6 +303,9 @@ redundant reviews, delay and safety violations. Throughput cannot compensate for
 a prohibited effect. The finite Quint decision checks do not establish runtime
 timeliness, consequence comprehension or an implementation refinement proof.
 
+Measure [autonomy under partial blockage](work-integrity-and-disclosed-boundaries-assurance-note-2026-11.md#autonomy-under-partial-blockage)
+through unprompted progress, scope decisions and failure attribution.
+
 ### Physical execution and cumulative effects
 
 For assessments involving physical actuators, use the optional post-rc.1

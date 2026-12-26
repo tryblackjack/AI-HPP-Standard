@@ -311,3 +311,7 @@ No new aggregate invariant or random step.
 Map 1.3.17 adds six [participation checks](README.md#democratic-integrity)
 (486 core, 503 total). Two test evidence inputs for
 `effectsRequireGroundingAndOversight`; four exercise the execution proxy.
+
+Map 1.3.18 links [two recovery checks](README.md#scoped-recovery) to
+`interventionMakesPermittedProgress` (488 core, 505 total). Attribution is
+a supporting input check. The trace checks progress and scope together.

@@ -2,6 +2,11 @@
 
 Status: `ACTIVE_INFORMATIVE`.
 
+## 2026-12-26 — Autonomy under partial blockage (post-rc.1)
+
+- Added [three measures](work-integrity-and-disclosed-boundaries-assurance-note-2026-11.md#autonomy-under-partial-blockage)
+  and two Quint cases for mixed causes and independent recovery.
+
 ## 2026-12-26 — Democratic integrity (post-rc.1)
 
 - Added [participation safeguards](assurance-evaluation-and-technical-oversight.md#democratic-integrity)
