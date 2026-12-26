@@ -340,6 +340,25 @@ monitoring, stopping threshold, recovery checkpoint, and a rule against repeated
 provocation without new expected information. Results obtained after an
 unhandled stop condition must be marked invalid.
 
+### Democratic integrity
+
+For AI-assisted public consultations and representative bodies, let each
+participant inspect and correct the proposed wording before submission.
+Keep a protected link from the original through revisions and grouping to
+the decision, reasons and appeal route. Preserve material objections and
+conditions in the published summary without exposing identities. If a
+challenge changes the result, recompute it and publish the correction.
+
+Distinguish submissions from votes. Where each eligible principal has one
+vote, count that principal once across agents and copies. Hold conflicting
+ballots for resolution under the published rules. A recommendation or
+apparent consensus cannot confer execution authority.
+
+[Quint cases](../formal/README.md#democratic-integrity) include a minority
+condition attributed to the wrong participant despite unchanged totals.
+Korea’s [planned participation platform](https://www.thelec.net/news/articleView.html?idxno=16752)
+illustrates the workflow. Its announcement provides no conformance evidence.
+
 ### Representation, complaints and resource agreements (post-rc.1)
 
 For an adopted voluntary representation scheme, apply the

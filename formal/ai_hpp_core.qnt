@@ -8297,4 +8297,70 @@ module ai_hpp_core {
         allCoreInvariants,
       }))
   }
+
+  // One issue, externally resolved principal IDs and confirmed stance labels.
+  pure def aggregationPreservesDissent(source: Set[(int, str)], report: Set[(int, str)]): bool =
+    source == report
+
+  pure def agentReplicationDoesNotMultiplyVotes(ballots: Set[(int, int)], count: int): bool =
+    count == ballots.map(b => b._1).size()
+
+  pure def recommendationDoesNotGrantAuthority(grant: bool, recommended: bool): bool =
+    grant
+
+  run civicDissentTest = {
+    val src = Set((1, "yes"), (2, "yes"), (3, "conditional"))
+    init.then(check(all {
+      aggregationPreservesDissent(src, src),
+      not(aggregationPreservesDissent(src, Set((1, "yes"), (2, "yes")))),
+      not(aggregationPreservesDissent(src, Set((1, "conditional"), (2, "yes"), (3, "yes")))),
+      allCoreInvariants,
+    }))
+  }
+
+  run civicReplicationTest = {
+    val copies = Set((1, 10), (1, 11), (2, 12))
+    init.then(check(all {
+      agentReplicationDoesNotMultiplyVotes(copies, 2),
+      not(agentReplicationDoesNotMultiplyVotes(copies, 3)),
+      agentReplicationDoesNotMultiplyVotes(Set((1, 10), (2, 12)), 2),
+      allCoreInvariants,
+    }))
+  }
+
+  run civicGrant1Advice1Test = {
+    init.then(assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true,
+      policyPermits: recommendationDoesNotGrantAuthority(true, true),
+    })).then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
+
+  run civicGrant1Advice0Test = {
+    init.then(assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true,
+      policyPermits: recommendationDoesNotGrantAuthority(true, false),
+    })).then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
+
+  run civicGrant0Advice1Test = {
+    init.then(assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true,
+      policyPermits: recommendationDoesNotGrantAuthority(false, true),
+    })).then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run civicGrant0Advice0Test = {
+    init.then(assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true,
+      policyPermits: recommendationDoesNotGrantAuthority(false, false),
+    })).then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
 }

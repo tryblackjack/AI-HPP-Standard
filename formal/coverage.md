@@ -307,3 +307,7 @@ Map 1.3.16 links [19 checks](README.md#repair-evidence) to
 `effectsRequireGroundingAndOversight` (480 core, 497 total). Eighteen traces
 exercise the effect proxy. The document test checks a response predicate.
 No new aggregate invariant or random step.
+
+Map 1.3.17 adds six [participation checks](README.md#democratic-integrity)
+(486 core, 503 total). Two test evidence inputs for
+`effectsRequireGroundingAndOversight`; four exercise the execution proxy.

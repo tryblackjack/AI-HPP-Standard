@@ -2,6 +2,12 @@
 
 Status: `ACTIVE_INFORMATIVE`.
 
+## 2026-12-26 — Democratic integrity (post-rc.1)
+
+- Added [participation safeguards](assurance-evaluation-and-technical-oversight.md#democratic-integrity)
+  and [six Quint checks](../formal/README.md#democratic-integrity) for attribution,
+  duplicate representation and independent authorization.
+
 ## 2026-12-26 — Repair evidence and document instructions (post-rc.1)
 
 - Separated [trial admission from measured benefit](assurance-evaluation-and-technical-oversight.md#evidence-for-a-repair).

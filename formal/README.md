@@ -454,3 +454,14 @@ The separate aggregate run (5,000 samples, 12 steps, TypeScript seed
 `0x51cf7e21d34c8`) found no violation. It does not select this adapter.
 
 Core SHA-256: `cf345eabb5190fdf62fc780636686f711b9cd0475500a73686066258ed85eee9`.
+
+### Democratic integrity
+
+Map 1.3.17 · 2026-12-26. Run the core suite with `--match='civic.*'` for six checks.
+For one issue, compare the protected attribution record with confirmed
+(principal, stance) pairs. Dropping a condition or swapping its author fails.
+Count distinct eligible principals across (principal, agent) pairs, assuming
+one settled ballot per principal. Four effect traces vary independent grant and
+advice with other controls satisfied. Only the grant permits execution.
+Identity resolution, semantic fidelity, privacy and actual appeals require
+separate evidence. These cases are explicit tests outside random step selection.
