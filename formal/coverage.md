@@ -315,3 +315,7 @@ Map 1.3.17 adds six [participation checks](README.md#democratic-integrity)
 Map 1.3.18 links [two recovery checks](README.md#scoped-recovery) to
 `interventionMakesPermittedProgress` (488 core, 505 total). Attribution is
 a supporting input check. The trace checks progress and scope together.
+
+Map 1.3.19 links [12 exclusion and access cases](README.md#exclusions-and-access)
+to `effectsRequireGroundingAndOversight` (500 core, 517 total). One checks
+manifest inputs and eleven exercise the existing effect proxy.

@@ -474,3 +474,14 @@ combinations of supplied defect and constraint evidence. In
 ungranted step, allows independent work and still blocks the original step
 after an assumed correction. These decisions do not demonstrate runtime
 diagnosis, self-initiation or actual repair.
+
+### Exclusions and access
+
+Map 1.3.19 adds 12 explicit tests. One checks a disjoint partition of unique
+versioned IDs, including equal-count substitution. Five exclusion traces
+reuse `reviewAllows` for rule validity and require separate mutation authority,
+justification and reconciliation. Six access traces test endorsement of a plan,
+including reasons, appeal and independent review of material concentration.
+The effect proxy represents acceptance only. Independent observations, unique
+IDs, risk classification and review quality are assumed. These tests do not
+inspect live datasets or change random step selection.

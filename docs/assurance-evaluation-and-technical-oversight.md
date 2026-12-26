@@ -36,6 +36,19 @@ implicated. Publish a redacted test and replay instructions that independent
 teams can run without access to production data. Keep sensitive logs restricted.
 The [EVA case](agentic-safety-case-studies.md#eva-180m) illustrates this split.
 
+### Research access and concentration
+
+Compare misuse after irreversible release with the cost of exclusive access
+to discovery and independent verification. For material concentration risk
+under any distribution model, require independent review before endorsing
+the access plan. Record conflicts, alternatives and a reassessment date.
+
+Publish eligibility criteria and an appeal route. Give affected applicants
+a risk-specific reason for restrictions. Test whether independent researchers
+can reproduce claims through controlled access or safe local execution.
+Preserve attribution, provenance and priority records across providers.
+Review approval alone grants no access.
+
 ### Evidence boundaries
 
 - [METR, 22 December](https://metr.org/anthropic-control-assessment-dec-2026.pdf#page=28)

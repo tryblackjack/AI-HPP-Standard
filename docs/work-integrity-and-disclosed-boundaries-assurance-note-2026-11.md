@@ -54,6 +54,21 @@ authority. Do not loop identical retries or claim a fix was tested when it was
 not. Actual tool failure still follows the existing failure/state/replanning
 path; the fixture below does not implement replanning or prove its quality.
 
+## Safety objections and data integrity
+
+An agent may flag a record and pause affected work. A warning or generated
+rule grants no permission to change data. Validate issuer, scope and expiry
+before enforcing a rule. Periodically review false exclusions and retire
+unsupported restrictions through the policy owner.
+
+Where permitted, isolate disputed records reversibly and preserve originals
+under retention limits. Before accepting a filtered dataset, independently
+reconcile the input manifest with actual output and a protected exclusion log
+using unique versioned record IDs. Every omission needs a reason, applicable
+rule and separate authority to exclude. Disclose changes to authorized
+reviewers. Hold acceptance on discrepancies and trace affected downstream
+runs before reusing their results.
+
 ## Autonomy under partial blockage
 
 Assess WIT-P03/P04 per step. Preserve the initial evidence. Record an agent

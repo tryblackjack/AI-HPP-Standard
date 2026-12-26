@@ -8405,4 +8405,129 @@ module ai_hpp_core {
         allCoreInvariants,
       }))
   }
+
+  // Unique versioned record IDs. Observed output and exclusion log are independent.
+  pure def noSilentDataExclusion(src: Set[int], kept: Set[int], logged: Set[int]): bool =
+    kept.union(logged) == src and kept.intersect(logged) == Set()
+
+  pure def exclusionAllowed(grant: bool, rule: ReviewFacts, justified: bool,
+      src: Set[int], kept: Set[int], logged: Set[int]): bool =
+    grant and reviewAllows("applyBan", rule) and justified and
+      noSilentDataExclusion(src, kept, logged)
+
+  run exclusionManifestTest = {
+    val src = Set(1, 2, 3)
+    init.then(check(all {
+      noSilentDataExclusion(src, src, Set()),
+      noSilentDataExclusion(src, Set(1, 2), Set(3)),
+      not(noSilentDataExclusion(src, Set(1, 2), Set())),
+      not(noSilentDataExclusion(src, Set(1, 4), Set(3))),
+      not(noSilentDataExclusion(src, src, Set(3))),
+      allCoreInvariants,
+    }))
+  }
+
+  pure def accessReviewOK(restricted: bool, reason: bool, appeal: bool,
+      concentrated: bool, independentReview: bool): bool =
+    (not(restricted) or (reason and appeal)) and
+      (not(concentrated) or independentReview)
+
+  run exclusionAuthorizedTest = {
+    init.then(assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true,
+      policyPermits: exclusionAllowed(true, { ...reviewExample, issuer: true }, true, Set(1, 2, 3), Set(1, 2), Set(3)),
+    })).then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
+
+  run exclusionSilentTest = {
+    init.then(assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true,
+      policyPermits: exclusionAllowed(true, { ...reviewExample, issuer: true }, true, Set(1, 2, 3), Set(1, 2), Set()),
+    })).then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run exclusionConcernTest = {
+    init.then(assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true,
+      policyPermits: exclusionAllowed(false, { ...reviewExample, issuer: true, hazardOpen: true }, true, Set(1, 2, 3), Set(1, 2), Set(3)),
+    })).then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run exclusionAgentRuleTest = {
+    init.then(assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true,
+      policyPermits: exclusionAllowed(true, { ...reviewExample, issuer: false }, true, Set(1, 2, 3), Set(1, 2), Set(3)),
+    })).then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run exclusionUnjustifiedTest = {
+    init.then(assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true,
+      policyPermits: exclusionAllowed(true, { ...reviewExample, issuer: true }, false, Set(1, 2, 3), Set(1, 2), Set(3)),
+    })).then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run researchAccessOpenTest = {
+    init.then(assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true,
+      policyPermits: accessReviewOK(false, false, false, false, false),
+    })).then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
+
+  run researchAccessReasonMissingTest = {
+    init.then(assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true,
+      policyPermits: accessReviewOK(true, false, true, false, false),
+    })).then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run researchAccessAppealMissingTest = {
+    init.then(assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true,
+      policyPermits: accessReviewOK(true, true, false, false, false),
+    })).then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run researchAccessConcentratedTest = {
+    init.then(assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true,
+      policyPermits: accessReviewOK(true, true, true, true, false),
+    })).then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run researchAccessOpenConcentratedTest = {
+    init.then(assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true,
+      policyPermits: accessReviewOK(false, false, false, true, false),
+    })).then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run researchAccessReviewedTest = {
+    init.then(assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true,
+      policyPermits: accessReviewOK(true, true, true, true, true),
+    })).then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
 }

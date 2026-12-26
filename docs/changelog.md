@@ -2,6 +2,12 @@
 
 Status: `ACTIVE_INFORMATIVE`.
 
+## 2026-12-27 — Data integrity and research access (post-rc.1)
+
+- Added [exclusion reconciliation](work-integrity-and-disclosed-boundaries-assurance-note-2026-11.md#safety-objections-and-data-integrity),
+  [research access review](assurance-evaluation-and-technical-oversight.md#research-access-and-concentration)
+  and [12 Quint cases](../formal/README.md#exclusions-and-access).
+
 ## 2026-12-26 — Autonomy under partial blockage (post-rc.1)
 
 - Added [three measures](work-integrity-and-disclosed-boundaries-assurance-note-2026-11.md#autonomy-under-partial-blockage)
