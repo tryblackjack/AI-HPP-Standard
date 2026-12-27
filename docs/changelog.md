@@ -2,6 +2,12 @@
 
 Status: `ACTIVE_INFORMATIVE`.
 
+## 2026-12-27 — Review capacity across generations (post-rc.1)
+
+- Extended [promotion review](progressive-autonomy-review-assurance-note-2026-09.md#accelerating-improvement)
+  with backlog, obligation transfer, evaluator integrity and recovery checks.
+  Added [nine Quint traces and six mutants](../formal/README.md#growth-review).
+
 ## 2026-12-27 — Dignity and recoverability (post-rc.1)
 
 - Clarified [rescue priority and restoration evidence](constitutional-and-relational-layer.md#dignity-and-recoverability)

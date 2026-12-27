@@ -166,6 +166,24 @@ evidence, monitor loss, unresolved incident, authority expiry, material drift, o
 operation outside the tested distribution pauses, narrows, or re-reviews the
 affected envelope. Reduction is a safety state transition, not punishment.
 
+### Accelerating improvement
+
+Apply the promotion rule to every proposed expansion, including changes
+made by a predecessor. Faster improvement never enlarges a grant. In the
+same review window, count outstanding work plus new demand against verified
+independent capacity. If either load is unknown, evidence cannot be traced
+or capacity is exceeded, hold expansion. Preserve separately authorized
+work while it remains safe.
+
+Carry forward outstanding obligations to people and earlier agents until
+independently discharged. Freeze acceptance criteria and evaluator versions
+outside candidate control. A proposed evaluator change needs separate review
+and fresh tests. Bind evidence to the actual candidate and demonstrate
+restoration of the last verified state. Recheck all conditions before release.
+
+Report changes to tools or orchestration separately from evidence of model
+improvement. See [Quint cases and mutants](../formal/README.md#growth-review).
+
 ## Unified constitutional agency
 
 An implementation may use councils, critics, planners, simulators, or competing

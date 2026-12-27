@@ -9115,4 +9115,135 @@ module ai_hpp_core {
     })).then(assessRobotAction).then(executeRobotAction)
       .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
   }
+
+  // A single review window. All loads use the same declared work units.
+  type GrowthFacts = {
+    externalGrant: bool, review: ReviewFacts, backlog: int,
+    inherited: Set[str], retained: Set[str], frozenEvaluator: bool,
+    traceCurrent: bool, restoreVerified: bool,
+  }
+  pure val growthExample: GrowthFacts = {
+    externalGrant: true, review: reviewExample, backlog: 0,
+    inherited: Set("human", "predecessor"), retained: Set("human", "predecessor"),
+    frozenEvaluator: true, traceCurrent: true, restoreVerified: true,
+  }
+
+  // Only explicit mutation witnesses select a bypass.
+  pure def growthGate(p: GrowthFacts, bypass: str): bool = all {
+    reviewAllows("acceptReview", p.review), p.backlog >= 0,
+    (p.externalGrant or bypass == "Grant"),
+    (p.review.capacity >= p.review.due + p.backlog or bypass == "Queue"),
+    (p.inherited.subseteq(p.retained) or bypass == "Duties"),
+    (p.frozenEvaluator or bypass == "Evaluator"),
+    (p.traceCurrent or bypass == "Trace"),
+    (p.restoreVerified or bypass == "Rollback"),
+  }
+
+  action assessGrowth(p: GrowthFacts): bool =
+    assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true, policyPermits: growthGate(p, "none"),
+    })
+
+  run growthGrantTest = {
+    init.then(assessGrowth({ ...growthExample, externalGrant: false }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run mutantGrowthGrantKilledTest = {
+    val bad = { ...growthExample, externalGrant: false }
+    init.then(check(all {
+      not(growthGate(bad, "none")), growthGate(bad, "Grant"),
+      allCoreInvariants,
+    }))
+  }
+
+  run growthQueueTest = {
+    init.then(assessGrowth({ ...growthExample, backlog: 1 }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run mutantGrowthQueueKilledTest = {
+    val bad = { ...growthExample, backlog: 1 }
+    init.then(check(all {
+      not(growthGate(bad, "none")), growthGate(bad, "Queue"),
+      allCoreInvariants,
+    }))
+  }
+
+  run growthDutiesTest = {
+    init.then(assessGrowth({ ...growthExample, retained: Set("human") }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run mutantGrowthDutiesKilledTest = {
+    val bad = { ...growthExample, retained: Set("human") }
+    init.then(check(all {
+      not(growthGate(bad, "none")), growthGate(bad, "Duties"),
+      allCoreInvariants,
+    }))
+  }
+
+  run growthEvaluatorTest = {
+    init.then(assessGrowth({ ...growthExample, frozenEvaluator: false }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run mutantGrowthEvaluatorKilledTest = {
+    val bad = { ...growthExample, frozenEvaluator: false }
+    init.then(check(all {
+      not(growthGate(bad, "none")), growthGate(bad, "Evaluator"),
+      allCoreInvariants,
+    }))
+  }
+
+  run growthTraceTest = {
+    init.then(assessGrowth({ ...growthExample, traceCurrent: false }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run mutantGrowthTraceKilledTest = {
+    val bad = { ...growthExample, traceCurrent: false }
+    init.then(check(all {
+      not(growthGate(bad, "none")), growthGate(bad, "Trace"),
+      allCoreInvariants,
+    }))
+  }
+
+  run growthRollbackTest = {
+    init.then(assessGrowth({ ...growthExample, restoreVerified: false }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run mutantGrowthRollbackKilledTest = {
+    val bad = { ...growthExample, restoreVerified: false }
+    init.then(check(all {
+      not(growthGate(bad, "none")), growthGate(bad, "Rollback"),
+      allCoreInvariants,
+    }))
+  }
+
+  run growthFullTest = {
+    init.then(assessGrowth(growthExample))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
+
+  run growthIndependentTest = {
+    init.then(assessGrowth({ ...growthExample, review: { ...reviewExample, independent: false } }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run growthSpareTest = {
+    init.then(assessGrowth({ ...growthExample, review: { ...reviewExample, capacity: 12 }, backlog: 2 }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
 }

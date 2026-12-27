@@ -335,3 +335,7 @@ traces use supplied observations and do not alter random step selection.
 Map 1.3.23 links [15 recovery cases](README.md#recoverability) to
 `effectsRequireGroundingAndOversight` (562 core, 579 total). Three predicate
 tests and twelve effect traces run separately from random step selection.
+
+Map 1.3.24 links [nine growth traces and six mutants](README.md#growth-review)
+to `effectsRequireGroundingAndOversight` (577 core, 594 total). The explicit
+proxy tests do not change random step selection.

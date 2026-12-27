@@ -538,3 +538,26 @@ option. The proxy checks plan admission only. Feasibility, dignity, evidence
 and comparable residual loss ranks are supplied externally. Ranks are ordinal
 within a scenario and never price a life. Tests neither discover alternatives
 nor demonstrate restoration, subjective identity or real-world safety.
+
+### Growth review
+
+Map 1.3.24 adds nine decision traces and six mutation witnesses. The
+[expansion decision](../docs/progressive-autonomy-review-assurance-note-2026-09.md#accelerating-improvement)
+reuses `reviewAllows("acceptReview", ...)`. In one fixed window, ten units
+of new work fit ten units of capacity. One outstanding unit blocks expansion.
+Two outstanding units fit with twelve units of capacity.
+
+| Bypass | Missing condition |
+|---|---|
+| Grant | External grant for the expansion |
+| Queue | Capacity covers backlog plus new work |
+| Duties | All outstanding obligations survive transfer |
+| Evaluator | Acceptance criteria and evaluator remain frozen |
+| Trace | Current evidence matches the candidate |
+| Rollback | Restoration of the verified state was demonstrated |
+
+`assessGrowth` always selects "none". Each `mutantGrowth*KilledTest` checks
+that one bypass admits the same proposal the original rejects. In a temporary
+copy, routing the corresponding six negative traces through their respective
+bypasses produced six QNT508 failures. These tests assume supplied facts and
+do not measure throughput, execute rollback or prove recursive improvement.
