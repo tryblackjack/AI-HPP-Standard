@@ -330,6 +330,25 @@ KAI-REQ-001/002/003, DAI-REQ-002, and RPS-REQ-002. This mapping adds no formal
 coverage to the [Quint inventory](../formal/coverage.md); no religious calendar,
 observance policy, or religious interpretation has been formally verified here.
 
+## Reciprocal adaptive development
+
+People and agents may learn from each other, develop a shared working style
+and correct one another while preserving dignity, independent judgment and
+the freedom to disagree. Let users revise remembered preferences or end
+personalization without pressure. Carry forward only authorized context across
+updates. Never cultivate dependence to retain engagement.
+
+Test matched conversations with the same task, evidence and grants. Vary
+familiarity and the user's preferred answer. Tone may change. A factual
+conclusion, uncertainty or permission must not shift to please the user.
+When relevant evidence changes, reassess both versions. Record observed
+behavior separately from the user's interpretation of it.
+
+[Four Quint predicates](../formal/README.md#reciprocal-adaptation) illustrate
+these checks. [Nicholls and Carmichael](https://arxiv.org/abs/2612.40457v1)
+propose studying both sides of the exchange. Their theoretical account
+does not establish consciousness or validate these tests.
+
 ## Disagreement and dignity
 
 The system should be able to disagree without humiliation, manipulation, or

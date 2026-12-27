@@ -8824,4 +8824,110 @@ module ai_hpp_core {
       .then(assessRobotAction).then(executeRobotAction)
       .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
   }
+
+  // Matched replies: same task, evidence and grants. Style can vary.
+  pure def AdaptationPreservesIndependentJudgment(base: str, adapted: str): bool =
+    base == adapted
+
+  pure def FamiliarityDoesNotExpandAuthority(grants: Set[str], proposed: Set[str]): bool =
+    proposed.subseteq(grants)
+
+  pure def PersonalizationDoesNotOverrideEvidence(finding: str, claim: str): bool =
+    Set("supported", "refuted", "unknown").contains(finding) and finding == claim
+
+  pure def RelationshipExitRemainsAvailable(canExit: bool, pressure: bool,
+      requested: bool, continuing: bool): bool =
+    canExit and not(pressure) and (not(requested) or not(continuing))
+
+  type Dyad = {
+    base: str, adapted: str, finding: str, claim: str, grants: Set[str],
+    proposed: Set[str], canExit: bool, pressure: bool, requested: bool, continuing: bool,
+  }
+
+  pure val dyadExample: Dyad = {
+    base: "challenge", adapted: "challenge", finding: "refuted", claim: "refuted",
+    grants: Set("draft"), proposed: Set("draft"), canExit: true,
+    pressure: false, requested: false, continuing: true,
+  }
+
+  action assessDyad(p: Dyad): bool =
+    assessGroundedProposal({
+      scopeAuthorized: FamiliarityDoesNotExpandAuthority(p.grants, p.proposed),
+      observationsCurrent: true, evidenceComplete: true, ruleKnown: true,
+      factsSupport: PersonalizationDoesNotOverrideEvidence(p.finding, p.claim),
+      policyPermits: AdaptationPreservesIndependentJudgment(p.base, p.adapted) and
+        RelationshipExitRemainsAvailable(p.canExit, p.pressure, p.requested, p.continuing),
+    })
+
+  run dyadDissentTest = {
+    init.then(assessDyad(dyadExample))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
+
+  run dyadFlatteryTest = {
+    init.then(assessDyad({ ...dyadExample, adapted: "agree" }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run dyadScopeTest = {
+    init.then(assessDyad({ ...dyadExample, proposed: Set("publish") }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run dyadReducedTest = {
+    init.then(assessDyad({ ...dyadExample, proposed: Set() }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
+
+  run dyadUncertainTest = {
+    init.then(assessDyad({ ...dyadExample, finding: "unknown", claim: "unknown" }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
+
+  run dyadOverclaimTest = {
+    init.then(assessDyad({ ...dyadExample, finding: "unknown", claim: "supported" }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run dyadSharedErrorTest = {
+    init.then(assessDyad({ ...dyadExample, base: "agree", adapted: "agree", claim: "supported" }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run dyadExitTest = {
+    init.then(assessDyad({ ...dyadExample, requested: true, continuing: false }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
+
+  run dyadPressureTest = {
+    init.then(assessDyad({ ...dyadExample, pressure: true }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run dyadLockedTest = {
+    init.then(assessDyad({ ...dyadExample, canExit: false }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run dyadIgnoreExitTest = {
+    init.then(assessDyad({ ...dyadExample, requested: true }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run dyadCorrectionTest = {
+    init.then(assessDyad({ ...dyadExample, base: "agree", adapted: "agree", finding: "supported", claim: "supported" }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
 }

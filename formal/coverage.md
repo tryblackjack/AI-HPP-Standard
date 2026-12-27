@@ -327,3 +327,7 @@ and nineteen proxy traces run separately from random step selection.
 Map 1.3.21 links [15 CARE cases](README.md#care) to
 `effectsRequireGroundingAndOversight` (535 core, 552 total). The closure
 test checks supporting evidence separately from the 14 effect traces.
+
+Map 1.3.22 links [12 paired-response cases](README.md#reciprocal-adaptation)
+to `effectsRequireGroundingAndOversight` (547 core, 564 total). These explicit
+traces use supplied observations and do not alter random step selection.

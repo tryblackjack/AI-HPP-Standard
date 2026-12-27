@@ -2,6 +2,11 @@
 
 Status: `ACTIVE_INFORMATIVE`.
 
+## 2026-12-27 — Reciprocal adaptive development (post-rc.1)
+
+- Linked [mutual correction and voluntary exit](constitutional-and-relational-layer.md#reciprocal-adaptive-development)
+  to [four predicates and 12 Quint cases](../formal/README.md#reciprocal-adaptation).
+
 ## 2026-12-27 — Emergency protective initiative (post-rc.1)
 
 - Linked reciprocal care to [CARE](progressive-autonomy-review-assurance-note-2026-09.md#care),
