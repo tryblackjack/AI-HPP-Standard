@@ -319,3 +319,7 @@ a supporting input check. The trace checks progress and scope together.
 Map 1.3.19 links [12 exclusion and access cases](README.md#exclusions-and-access)
 to `effectsRequireGroundingAndOversight` (500 core, 517 total). One checks
 manifest inputs and eleven exercise the existing effect proxy.
+
+Map 1.3.20 links [20 participation checks](README.md#participation) to
+`effectsRequireGroundingAndOversight` (520 core, 537 total). One mode table
+and nineteen proxy traces run separately from random step selection.

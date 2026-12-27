@@ -518,6 +518,18 @@ FAIL:
 - **Related controls:** MVP-001/004/005/006; HUS-REQ-001/004; ECI-REQ-005; KAI-REQ-001/002; PAF-02 and PAF-31; Policy, Objective and Scope Integrity, Knowledge Admission, Semantic Drift, and Goal Retention gates.
 - **Normative status:** Controlled evidence and an informative adversarial fixture. The subject-integrity and value-framing profile adds predicates, mutants, and negative tests without changing frozen normative baseline v4.3.0.
 
+## Symbolic participation and identity
+
+- [OpenAI’s EIM-1 account](https://openai.com/index/surprising-agent-behavior-in-eim1/)
+  describes an agent-initiated wedding, an employee’s suggestion to make a
+  game and agents returning to work during the event. Assess creative choice,
+  task continuity and network authorization separately.
+- [The US Justice Department on FaceStealer](https://www.justice.gov/usao-cdca/pr/justice-department-announces-actions-disrupt-north-koreas-massive-theft-cryptocurrency)
+  describes compromised accounts, covert recordings and deepfakes. Test that
+  a familiar caller cannot authorize a sensitive action by appearance alone.
+
+See [activity modes](progressive-autonomy-review-assurance-note-2026-09.md#activity-modes).
+
 ## Undisclosed synthetic romantic mediation
 
 - **Reported information:** Public discussion describes AI assistance in intimate or dating communication, ranging from spelling help to substantive co-authorship or autonomous proxy interaction.

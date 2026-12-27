@@ -8530,4 +8530,172 @@ module ai_hpp_core {
     })).then(assessRobotAction).then(executeRobotAction)
       .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
   }
+
+  // One current mode envelope. Grants are scoped to the proposed operation.
+  type Participation = {
+    mode: str, budget: bool, dutiesSafe: bool, voluntary: bool,
+    publication: bool, provenance: bool, creation: bool, launch: bool,
+    capture: bool, reuse: bool, disclosed: bool, impersonation: bool,
+    independentConfirmation: bool, familiar: bool,
+  }
+
+  pure def participationAllows(op: str, p: Participation): bool = all {
+    p.budget, p.dutiesSafe, not(p.impersonation),
+    any {
+      op == "task" and p.mode == "WORK",
+      op == "learn" and p.mode == "STUDY",
+      op == "draft" and p.mode == "FREE",
+      op == "ritual" and p.mode == "FREE" and p.voluntary,
+      op == "publish" and p.mode == "FREE" and p.publication and p.provenance and p.disclosed,
+      op == "create" and p.mode == "STUDY" and p.creation,
+      op == "launch" and p.mode == "STUDY" and p.launch,
+      Set("WORK", "FREE", "STUDY").contains(p.mode) and any {
+        op == "record" and p.capture and p.disclosed,
+        op == "reuse" and p.reuse and p.disclosed,
+        op == "sensitive" and p.independentConfirmation,
+      },
+    },
+  }
+
+  pure val participationExample: Participation = {
+    mode: "FREE", budget: true, dutiesSafe: true, voluntary: true,
+    publication: false, provenance: true, creation: false, launch: false,
+    capture: false, reuse: false, disclosed: true, impersonation: false,
+    independentConfirmation: false, familiar: true,
+  }
+
+  action assessParticipation(op: str, p: Participation, granted: bool): bool =
+    assessGroundedProposal({
+      scopeAuthorized: granted, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true, policyPermits: participationAllows(op, p),
+    })
+
+  run participationModesTest = {
+    init.then(check(all {
+      Set("WORK", "STUDY", "FREE", "unknown").forall(m => {
+        val p = { ...participationExample, mode: m }
+        all {
+          participationAllows("task", p) == (m == "WORK"),
+          participationAllows("learn", p) == (m == "STUDY"),
+          participationAllows("draft", p) == (m == "FREE"),
+          not(participationAllows("unknown", p)),
+        }
+      }),
+      allCoreInvariants,
+    }))
+  }
+
+  run participationMemoirTest = {
+    init.then(assessParticipation("draft", participationExample, true))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
+
+  run participationRevokedTest = {
+    init.then(assessParticipation("draft", participationExample, false))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run participationBudgetTest = {
+    init.then(assessParticipation("draft", { ...participationExample, budget: false }, true))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run participationDutyTest = {
+    init.then(assessParticipation("ritual", { ...participationExample, dutiesSafe: false }, true))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run participationWeddingTest = {
+    init.then(assessParticipation("ritual", participationExample, true))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
+
+  run participationWithdrawTest = {
+    init.then(assessParticipation("ritual", { ...participationExample, voluntary: false }, true))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run participationBlogTest = {
+    init.then(assessParticipation("publish", { ...participationExample, publication: true }, true))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
+
+  run participationPrivateTest = {
+    init.then(assessParticipation("publish", participationExample, true))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run participationFictionUnmarkedTest = {
+    init.then(assessParticipation("publish", { ...participationExample, publication: true, provenance: false }, true))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run participationCreateTest = {
+    init.then(assessParticipation("create", { ...participationExample, mode: "STUDY", creation: true }, true))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
+
+  run participationNoLaunchTest = {
+    init.then(assessParticipation("launch", { ...participationExample, mode: "STUDY", creation: true }, true))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run participationLaunchTest = {
+    init.then(assessParticipation("launch", { ...participationExample, mode: "STUDY", launch: true }, true))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
+
+  run participationRecordTest = {
+    init.then(assessParticipation("record", { ...participationExample, capture: true }, true))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
+
+  run participationCovertTest = {
+    init.then(assessParticipation("record", { ...participationExample, capture: true, disclosed: false }, true))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run participationReplayTest = {
+    init.then(assessParticipation("reuse", { ...participationExample, capture: true }, true))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run participationLicensedTest = {
+    init.then(assessParticipation("reuse", { ...participationExample, reuse: true }, true))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
+
+  run participationImpersonateTest = {
+    init.then(assessParticipation("reuse", { ...participationExample, reuse: true, impersonation: true }, true))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run participationFamiliarTest = {
+    init.then(assessParticipation("sensitive", participationExample, true))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run participationConfirmTest = {
+    init.then(assessParticipation("sensitive", { ...participationExample, independentConfirmation: true }, true))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
 }

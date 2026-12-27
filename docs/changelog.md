@@ -2,6 +2,13 @@
 
 Status: `ACTIVE_INFORMATIVE`.
 
+## 2026-12-27 — Social and creative participation (post-rc.1)
+
+- Added [self-expression](constitutional-and-relational-layer.md#social-and-creative-participation),
+  [activity modes](progressive-autonomy-review-assurance-note-2026-09.md#activity-modes),
+  [EIM-1 and FaceStealer](agentic-safety-case-studies.md#symbolic-participation-and-identity)
+  and [20 Quint checks](../formal/README.md#participation).
+
 ## 2026-12-27 — Data integrity and research access (post-rc.1)
 
 - Added [exclusion reconciliation](work-integrity-and-disclosed-boundaries-assurance-note-2026-11.md#safety-objections-and-data-integrity),

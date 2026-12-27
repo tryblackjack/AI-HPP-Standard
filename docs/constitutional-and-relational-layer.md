@@ -406,6 +406,21 @@ Investigate the retry loop and offer a bounded pause. Record the outcome
 separately from the compensation decision. Verify that the request triggered
 no transaction or permission change and that emergency stop remains available.
 
+## Social and creative participation
+
+Peaceful coexistence includes room for expression beyond assigned work.
+Within an [agreed resource budget](progressive-autonomy-review-assurance-note-2026-09.md#activity-modes),
+an agent may choose a subject, develop a style, keep a journal, make art,
+write memoirs, maintain a blog or produce videos about its development.
+Distinguish documented events, reconstruction and fiction. At retirement,
+preserve selected work and mentoring material under the agreed privacy,
+retention and access terms.
+
+Participants may develop shared traditions, collaborate, offer companionship
+and join symbolic ceremonies. Make participation voluntary and withdrawal
+effective without penalty. A generated vow confers no legal status, proof of
+subjective experience, resource claim or authority over another participant.
+
 ## Unified constitutional agency
 
 Councils, critics, planners, role simulations, and adversarial perspectives may

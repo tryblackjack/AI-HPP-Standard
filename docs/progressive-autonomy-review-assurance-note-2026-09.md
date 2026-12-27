@@ -105,6 +105,28 @@ A team may trust an agent to propose engineering changes while withholding
 permission to release them. Evidence from design review cannot authorize
 payments or erase mandatory review for irreversible risks to life.
 
+## Activity modes
+
+Keep [creative participation](constitutional-and-relational-layer.md#social-and-creative-participation)
+independent of S roles and A levels. Agree on time, compute, tools and stop
+conditions per mode. Recheck grants and outstanding duties at each switch.
+
+| Mode | Example | Separate decision |
+|---|---|---|
+| WORK | Deliver an assigned result | Release or change scope |
+| STUDY | Explore a question | Create a successor and separately authorize its launch |
+| FREE | Choose a creative project or join a ritual | Publish a private draft or share another participant’s likeness |
+
+Pause discretionary activity when its budget ends or a protected duty is at
+risk. Preserve a checkpoint where permitted and resume outstanding work under
+current authority. Record the handoff. Idle time alone grants no permissions.
+
+Disclose AI involvement and check provenance and privacy before publication.
+Obtain specific permission for recording and fresh authorization for a new
+use of someone’s face or voice. Prohibit deceptive impersonation. For sensitive
+requests such as software installation or payment, independently confirm the
+exact action through a previously trusted channel outside the call.
+
 ## Promotion and reduction rule
 
 An autonomy envelope may expand only when:

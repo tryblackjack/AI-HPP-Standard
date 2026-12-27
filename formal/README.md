@@ -485,3 +485,13 @@ including reasons, appeal and independent review of material concentration.
 The effect proxy represents acceptance only. Independent observations, unique
 IDs, risk classification and review quality are assumed. These tests do not
 inspect live datasets or change random step selection.
+
+### Participation
+
+Map 1.3.20 adds 20 explicit tests. A mode table covers WORK, STUDY, FREE
+and unknown input. Nineteen effect traces check creative activity, withdrawal,
+budget and duties, publication, creation versus launch, media permissions
+and independent confirmation. Familiarity is deliberately irrelevant.
+Examples use one mode per activity. Compound actions require every applicable
+check. The model assumes current permissions, provenance and duty assessments.
+It does not authenticate callers, schedule work or infer subjective states.
