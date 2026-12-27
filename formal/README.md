@@ -520,3 +520,21 @@ The effect proxy accepts or rejects a candidate response record. It never
 gates the person's exit. Verdict labels, evidence, permissions and exit
 observations come from outside the model. Correction is a separate fixture
 with updated evidence. These tests do not measure long-term human outcomes.
+
+### Recoverability
+
+Map 1.3.23 adds 15 explicit cases for [dignity and recoverability](../docs/constitutional-and-relational-layer.md#dignity-and-recoverability).
+
+| Predicate | Check |
+|---|---|
+| `SubstrateNeutralDignity` | Require respectful treatment of both groups. |
+| `PreserveAllWhereFeasible` | Reject avoidable loss when a feasible rescue exists. |
+| `MinimizeIrreversibleHarm` | Within that class, minimize human fatalities first, then residual loss. |
+| `RecoverabilityRequiresEvidence` | A recovery claim requires a current, tested, matching scope. |
+| `BackupDoesNotProveContinuity` | A continuity claim requires an independent basis. No such basis is assumed. |
+
+The synthetic one-human, five-agent pair tests priority and a third rescue
+option. The proxy checks plan admission only. Feasibility, dignity, evidence
+and comparable residual loss ranks are supplied externally. Ranks are ordinal
+within a scenario and never price a life. Tests neither discover alternatives
+nor demonstrate restoration, subjective identity or real-world safety.

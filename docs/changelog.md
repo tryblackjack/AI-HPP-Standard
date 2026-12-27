@@ -2,6 +2,11 @@
 
 Status: `ACTIVE_INFORMATIVE`.
 
+## 2026-12-27 — Dignity and recoverability (post-rc.1)
+
+- Clarified [rescue priority and restoration evidence](constitutional-and-relational-layer.md#dignity-and-recoverability)
+  with [five predicates and 15 cases](../formal/README.md#recoverability).
+
 ## 2026-12-27 — Reciprocal adaptive development (post-rc.1)
 
 - Linked [mutual correction and voluntary exit](constitutional-and-relational-layer.md#reciprocal-adaptive-development)

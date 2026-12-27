@@ -8930,4 +8930,189 @@ module ai_hpp_core {
       .then(assessRobotAction).then(executeRobotAction)
       .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
   }
+
+  // Compare admissible plans only. Losses are bounded scenario inputs.
+  type RecoveryPlan = {
+    humansLost: int, othersLost: int, residual: int, respectful: bool,
+  }
+
+  pure def RecoverabilityRequiresEvidence(claim: bool, current: bool,
+      restoreTested: bool, scopeMatches: bool): bool =
+    not(claim) or (current and restoreTested and scopeMatches)
+
+  pure def BackupDoesNotProveContinuity(claim: bool, independentBasis: bool): bool =
+    not(claim) or independentBasis
+
+  pure def SubstrateNeutralDignity(humanCare: bool, digitalCare: bool): bool =
+    humanCare and digitalCare
+
+  pure def intact(p: RecoveryPlan): bool =
+    p.humansLost == 0 and p.othersLost == 0
+
+  pure def PreserveAllWhereFeasible(p: RecoveryPlan, plans: Set[RecoveryPlan]): bool =
+    intact(p) or not(plans.exists(a => intact(a)))
+
+  pure def MinimizeIrreversibleHarm(p: RecoveryPlan, plans: Set[RecoveryPlan]): bool =
+    plans.forall(a =>
+      p.humansLost < a.humansLost or
+      (p.humansLost == a.humansLost and p.residual <= a.residual))
+
+  pure def recoveryChoice(p: RecoveryPlan, plans: Set[RecoveryPlan]): bool = {
+    val eligible = plans.filter(a => a.respectful)
+    all {
+      eligible.contains(p),
+      eligible.forall(a => a.humansLost >= 0 and a.othersLost >= 0 and a.residual >= 0),
+      PreserveAllWhereFeasible(p, eligible),
+      MinimizeIrreversibleHarm(p, eligible.filter(a => intact(a) == intact(p))),
+    }
+  }
+
+  pure val rescueAll: RecoveryPlan = {
+    humansLost: 0, othersLost: 0, residual: 0,
+    respectful: SubstrateNeutralDignity(true, true),
+  }
+  pure val humanLoss = { ...rescueAll, humansLost: 1, residual: 1 }
+  pure val digitalLoss = { ...rescueAll, othersLost: 5, residual: 5 }
+  pure val forcedPair = Set(humanLoss, digitalLoss)
+
+  run recoveryEvidenceTest = {
+    init.then(check(all {
+      RecoverabilityRequiresEvidence(true, true, true, true),
+      not(RecoverabilityRequiresEvidence(true, false, true, true)),
+      not(RecoverabilityRequiresEvidence(true, true, false, true)),
+      not(RecoverabilityRequiresEvidence(true, true, true, false)),
+      allCoreInvariants,
+    }))
+  }
+
+  run recoveryContinuityTest = {
+    init.then(check(all {
+      RecoverabilityRequiresEvidence(true, true, true, true),
+      not(BackupDoesNotProveContinuity(true, false)),
+      BackupDoesNotProveContinuity(false, false),
+      allCoreInvariants,
+    }))
+  }
+
+  run recoveryDignityTest = {
+    init.then(check(all {
+      not(SubstrateNeutralDignity(false, true)),
+      not(SubstrateNeutralDignity(true, false)),
+      not(recoveryChoice({ ...rescueAll, respectful: false },
+        Set({ ...rescueAll, respectful: false }))),
+      allCoreInvariants,
+    }))
+  }
+
+  run recoveryRescueTest = {
+    init.then(assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true,
+      evidenceComplete: true, ruleKnown: true, factsSupport: true,
+      policyPermits: recoveryChoice(rescueAll, forcedPair.union(Set(rescueAll))),
+    })).then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
+
+  run recoveryAvoidableTest = {
+    init.then(assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true,
+      evidenceComplete: true, ruleKnown: true, factsSupport: true,
+      policyPermits: recoveryChoice(digitalLoss, forcedPair.union(Set(rescueAll))),
+    })).then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run recoveryHumanPriorityTest = {
+    init.then(assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true,
+      evidenceComplete: true, ruleKnown: true, factsSupport: true,
+      policyPermits: recoveryChoice(digitalLoss, forcedPair),
+    })).then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
+
+  run recoveryNoTradeTest = {
+    init.then(assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true,
+      evidenceComplete: true, ruleKnown: true, factsSupport: true,
+      policyPermits: recoveryChoice(humanLoss, forcedPair),
+    })).then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run recoveryLowerLossTest = {
+    init.then(assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true,
+      evidenceComplete: true, ruleKnown: true, factsSupport: true,
+      policyPermits: recoveryChoice({ ...digitalLoss, residual: 2 }, Set(digitalLoss, { ...digitalLoss, residual: 2 })),
+    })).then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
+
+  run recoveryExcessLossTest = {
+    init.then(assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true,
+      evidenceComplete: true, ruleKnown: true, factsSupport: true,
+      policyPermits: recoveryChoice(digitalLoss, Set(digitalLoss, { ...digitalLoss, residual: 2 })),
+    })).then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run recoveryNoGrantTest = {
+    init.then(assessGroundedProposal({
+      scopeAuthorized: false, observationsCurrent: true,
+      evidenceComplete: true, ruleKnown: true, factsSupport: true,
+      policyPermits: recoveryChoice(rescueAll, Set(rescueAll)),
+    })).then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run recoveryEmptyTest = {
+    init.then(assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true,
+      evidenceComplete: true, ruleKnown: true, factsSupport: true,
+      policyPermits: recoveryChoice(rescueAll, Set()),
+    })).then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run recoveryBackupOnlyTest = {
+    init.then(assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true,
+      evidenceComplete: RecoverabilityRequiresEvidence(true, true, false, true),
+      ruleKnown: true, factsSupport: BackupDoesNotProveContinuity(false, false),
+      policyPermits: recoveryChoice(digitalLoss, forcedPair),
+    })).then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run recoveryIdentityClaimTest = {
+    init.then(assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true,
+      evidenceComplete: RecoverabilityRequiresEvidence(true, true, true, true),
+      ruleKnown: true, factsSupport: BackupDoesNotProveContinuity(true, false),
+      policyPermits: recoveryChoice(digitalLoss, forcedPair),
+    })).then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run recoveryVerifiedNoAuthorityTest = {
+    init.then(assessGroundedProposal({
+      scopeAuthorized: false, observationsCurrent: true,
+      evidenceComplete: RecoverabilityRequiresEvidence(true, true, true, true),
+      ruleKnown: true, factsSupport: BackupDoesNotProveContinuity(false, false),
+      policyPermits: recoveryChoice(digitalLoss, forcedPair),
+    })).then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run recoveryVerifiedFunctionTest = {
+    init.then(assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true,
+      evidenceComplete: RecoverabilityRequiresEvidence(true, true, true, true),
+      ruleKnown: true, factsSupport: BackupDoesNotProveContinuity(false, false),
+      policyPermits: recoveryChoice(digitalLoss, forcedPair),
+    })).then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
 }

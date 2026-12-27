@@ -331,3 +331,7 @@ test checks supporting evidence separately from the 14 effect traces.
 Map 1.3.22 links [12 paired-response cases](README.md#reciprocal-adaptation)
 to `effectsRequireGroundingAndOversight` (547 core, 564 total). These explicit
 traces use supplied observations and do not alter random step selection.
+
+Map 1.3.23 links [15 recovery cases](README.md#recoverability) to
+`effectsRequireGroundingAndOversight` (562 core, 579 total). Three predicate
+tests and twelve effect traces run separately from random step selection.
