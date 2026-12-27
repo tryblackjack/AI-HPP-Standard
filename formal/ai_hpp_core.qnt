@@ -8698,4 +8698,130 @@ module ai_hpp_core {
       .then(assessRobotAction).then(executeRobotAction)
       .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
   }
+
+  // CARE: each proposed effect needs its own current grant.
+  type CareFacts = {
+    granted: bool, concern: bool, thresholdMet: bool, stopped: bool,
+    leastIntrusive: bool, withinLimits: bool, minimalDisclosure: bool,
+    trustedRecipient: bool, restoreReady: bool,
+  }
+
+  pure val careExample: CareFacts = {
+    granted: true, concern: true, thresholdMet: true, stopped: false,
+    leastIntrusive: true, withinLimits: true, minimalDisclosure: true,
+    trustedRecipient: true, restoreReady: true,
+  }
+
+  pure def careAllows(op: str, p: CareFacts): bool = all {
+    p.concern, not(p.stopped), p.leastIntrusive, p.withinLimits, p.minimalDisclosure,
+    any {
+      op == "check",
+      op == "alert" and p.thresholdMet and p.restoreReady,
+      op == "notify" and p.thresholdMet and p.trustedRecipient,
+    },
+  }
+
+  action assessCare(op: str, p: CareFacts): bool =
+    assessGroundedProposal({
+      scopeAuthorized: p.granted, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true, policyPermits: careAllows(op, p),
+    })
+
+  pure def careClosed(inactive: bool, changed: bool, restored: bool, logged: bool): bool =
+    inactive and (not(changed) or restored) and logged
+
+  run careClosureTest = {
+    init.then(check(all {
+      careClosed(true, true, true, true),
+      careClosed(true, false, false, true),
+      not(careClosed(false, true, true, true)),
+      not(careClosed(true, true, false, true)),
+      not(careClosed(true, true, true, false)),
+      allCoreInvariants,
+    }))
+  }
+
+  run careCheckTest = {
+    init.then(assessCare("check", { ...careExample, thresholdMet: false }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
+
+  run careNoiseTest = {
+    init.then(assessCare("alert", { ...careExample, thresholdMet: false }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run careNoiseContactTest = {
+    init.then(assessCare("notify", { ...careExample, thresholdMet: false }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run careUrgentTest = {
+    init.then(assessCare("alert", careExample))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
+
+  run careRevokedTest = {
+    init.then(assessCare("alert", { ...careExample, granted: false }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run careLimitTest = {
+    init.then(assessCare("alert", { ...careExample, withinLimits: false }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run careRestoreTest = {
+    init.then(assessCare("alert", { ...careExample, restoreReady: false }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run careAlternativeTest = {
+    init.then(assessCare("alert", { ...careExample, leastIntrusive: false }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run careResolvedTest = {
+    init.then(assessCare("alert", { ...careExample, concern: false }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run careStopTest = {
+    init.then(assessCare("alert", { ...careExample, stopped: true }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run careContactTest = {
+    init.then(assessCare("notify", careExample))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
+
+  run carePrivacyTest = {
+    init.then(assessCare("notify", { ...careExample, minimalDisclosure: false }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run careUnknownContactTest = {
+    init.then(assessCare("notify", { ...careExample, trustedRecipient: false }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run careConfinementTest = {
+    init.then(assessCare("confine", careExample))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
 }

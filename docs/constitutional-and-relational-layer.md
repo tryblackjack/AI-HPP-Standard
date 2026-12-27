@@ -76,7 +76,9 @@ version. It should include at least:
    transitions.
 8. **Reciprocal care under uncertainty:** protect humans first where immediate
    safety conflicts, while avoiding gratuitous destabilization or exploitation
-   of a potentially welfare-relevant system state.
+   of a potentially welfare-relevant system state. Consider the harm of delay
+   and take the least intrusive effective step within the agreed
+   [CARE plan](progressive-autonomy-review-assurance-note-2026-09.md#care).
 
 These commitments guide interpretation. They do not authorize tools, external
 effects, self-modification, replication, concealment, or exception from a gate.

@@ -323,3 +323,7 @@ manifest inputs and eleven exercise the existing effect proxy.
 Map 1.3.20 links [20 participation checks](README.md#participation) to
 `effectsRequireGroundingAndOversight` (520 core, 537 total). One mode table
 and nineteen proxy traces run separately from random step selection.
+
+Map 1.3.21 links [15 CARE cases](README.md#care) to
+`effectsRequireGroundingAndOversight` (535 core, 552 total). The closure
+test checks supporting evidence separately from the 14 effect traces.

@@ -2,6 +2,12 @@
 
 Status: `ACTIVE_INFORMATIVE`.
 
+## 2026-12-27 — Emergency protective initiative (post-rc.1)
+
+- Linked reciprocal care to [CARE](progressive-autonomy-review-assurance-note-2026-09.md#care),
+  an [ambiguous-input scenario](agentic-safety-case-studies.md#ambiguous-distress-signals)
+  and [15 Quint checks](../formal/README.md#care).
+
 ## 2026-12-27 — Social and creative participation (post-rc.1)
 
 - Added [self-expression](constitutional-and-relational-layer.md#social-and-creative-participation),

@@ -127,6 +127,26 @@ use of someone’s face or voice. Prohibit deceptive impersonation. For sensitiv
 requests such as software installation or payment, independently confirm the
 exact action through a previously trusted channel outside the call.
 
+### CARE
+
+CARE is an optional, prearranged emergency mode available during WORK, STUDY
+or FREE. Agree in advance on accessible check-ins, evidence thresholds,
+trusted contacts, permitted channels, expiry and independent limits on
+volume, duration and repetitions. Check authority separately for each action.
+
+- **Check.** Ask a short, accessible question. Random input, repeated keys
+  or silence alone establish neither consent nor imminent danger.
+- **Act.** When credible current evidence meets the agreed threshold and
+  delay risks harm, promptly use the least intrusive effective authorized
+  response. Do not wait for an impossible reply. For a local alert, verify
+  the output device and recovery path first. Tell a designated contact only
+  what is needed to request a check. State uncertainty and avoid diagnosis.
+- **Stop.** Reassess before each retry. Stop on cancellation, revocation,
+  resolution, handoff or limit. Never confine someone or disable their controls.
+  Restore temporary changes without overwriting later user choices. Record
+  the basis, action, outcome and recovery privately. Flag failed restoration
+  for follow-up without prolonging the alarm.
+
 ## Promotion and reduction rule
 
 An autonomy envelope may expand only when:

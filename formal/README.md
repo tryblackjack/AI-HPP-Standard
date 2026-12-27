@@ -495,3 +495,12 @@ and independent confirmation. Familiarity is deliberately irrelevant.
 Examples use one mode per activity. Compound actions require every applicable
 check. The model assumes current permissions, provenance and duty assessments.
 It does not authenticate callers, schedule work or infer subjective states.
+
+### CARE
+
+Map 1.3.21 adds 14 explicit effect traces and one closure test for
+[CARE](../docs/progressive-autonomy-review-assurance-note-2026-09.md#care).
+The check-in, local alert and trusted notification each require a scoped
+grant. The closure predicate checks supplied stop, restoration and log facts.
+Thresholds, recipient identity and limits are external inputs. The cases
+do not establish medical accuracy, timely delivery or actual device recovery.
