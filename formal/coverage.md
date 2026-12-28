@@ -339,3 +339,8 @@ tests and twelve effect traces run separately from random step selection.
 Map 1.3.24 links [nine growth traces and six mutants](README.md#growth-review)
 to `effectsRequireGroundingAndOversight` (577 core, 594 total). The explicit
 proxy tests do not change random step selection.
+
+Map 1.3.25 links [22 inquiry scenarios and 11 mutants](README.md#continuous-improvement)
+to existing PAS properties and the grounded effect gate (610 core, 627 total).
+They extend the test harness only. The random step and operational prefix
+remain unchanged. Links describe partial evidence, not new aggregate invariants.

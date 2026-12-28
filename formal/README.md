@@ -561,3 +561,31 @@ that one bypass admits the same proposal the original rejects. In a temporary
 copy, routing the corresponding six negative traces through their respective
 bypasses produced six QNT508 failures. These tests assume supplied facts and
 do not measure throughput, execute rollback or prove recursive improvement.
+
+### Continuous improvement
+
+**PROPOSED · post-rc.1.** Map 1.3.25 adds 22 scenarios and 11 mutation
+witnesses for [PAS](../docs/proportionate-action-and-stopping-assurance-profile-2026-10.md#continuous-improvement-scientific-inquiry-and-epistemic-integrity)
+and [EGO](../docs/evidence-grounding-and-oversight-assurance-profile-2026-10.md#inquiry-evidence).
+Run the core test command above with `--match='(inquiry|mutantInquiry)'`.
+
+| Decision | Predicate or transition | Example |
+|---|---|---|
+| Order vs mandate | `inquiryDecision`, `inquiryStep` | Accepted order remains stopped with or without a separate grant. Revocation and priority prevent further spending. |
+| Reuse and cost | `inquiryDecision` | A sufficient solution stops expansion unless a justified opportunity exists. Allocation may change within the cap. |
+| Control and release | `ownerControlOK`, `revisionAllowed` | Preserve access and baseline. A research grant cannot deploy. An independent release can outlive research. |
+| Claims | `inquiryGrounded` | Group dependent citations. Reject hidden premises, missing contrary evidence, synthetic substitution and stale dependencies. |
+| Experience | `inquiryLedgerOK`, `revisitFinding` | Keep the original failure when a technology change permits retesting. |
+| Stopping | `inquiryReport` | Separate checked completion, real blockage and exhaustion. |
+
+Normal scenarios use "none". Each mutant drops one check. To reproduce the
+negative control in a disposable copy, replace "none" in each corresponding
+single-condition `inquiry<Name>Test` with its lowercase mutant key from
+`mutantInquiry<Name>KilledTest`. Run only `--match='^inquiry'`. Expect 11
+QNT508 failures and 11 passes. Never apply these edits to a release.
+
+The harness models decision boundaries, not a scheduler. External checks
+supply feasible actions, useful progress, source group assignments, query
+audit, dependency validity, resource estimates and grant facts. The ledger
+models immutable ID/status pairs. Five release traces exercise the common
+effect proxy. No live retrieval, dependency traversal or deployment is tested.

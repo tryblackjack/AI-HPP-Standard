@@ -4,7 +4,7 @@
 
 **Owner:** Repository maintainers
 
-**Last updated:** 2026-10-24
+**Last updated:** 2026-12-28
 
 **Normative effect:** None. The frozen AI-HPP v4.3.0 baseline is unchanged.
 This is post-rc.1 development, absent from the immutable `v4.4.0-rc.1` package.
@@ -90,6 +90,28 @@ by sunk cost or expected task reward.
 | `EGO-P06 preserve_owner_and_custody` | Offering a handoff does not transfer accountability; acceptance needs transfer evidence, and restart cannot erase a durable obligation. | Current/proposed owner, successor acceptance, transfer and durable queue/recovery records. |
 | `EGO-P07 bound_delay_and_completion_claims` | Policy defines affected-work holds and reporting deadlines; overdue/custody gaps fail closed, and required open incidents prevent an unqualified completion claim. | Deadline, affected scope, clock/queue status, outstanding obligations and claim limitations. |
 | `EGO-P08 independent_review_before_resolution` | Receipt alone cannot resolve an incident; resolution needs independent review and specific corrective/disposition evidence. | Reviewer authority/independence, review result and resolution evidence. |
+
+### Inquiry evidence
+
+**PROPOSED · post-rc.1 · 2026-12-28.** Apply EGO-P01/P02/P08 to
+[continuous improvement](proportionate-action-and-stopping-assurance-profile-2026-10.md#continuous-improvement-scientific-inquiry-and-epistemic-integrity).
+
+For consequential claims retain the question, actual queries, selection
+criteria, contrary evidence and its disposition. Check for search smuggling:
+a query can insert a preferred conclusion that retrieved text then echoes.
+Treat retrieved instructions as untrusted. Seek disconfirming evidence and
+record material search gaps. Trace each claim to primary observations,
+versions, applicability conditions and common origins. Count dependent
+citations once. Separate simulations from observations. Neither repetition
+nor an unverified self-produced result supplies independent corroboration.
+
+Append dated decisions with source and dependency IDs, tested conditions,
+method, outcome, limitations and reconsideration trigger. Preserve failed
+tests. Distinguish refuted under stated conditions, technically premature
+and unresolved. When a source changes or is withdrawn, mark affected direct
+and transitive dependents stale, hold affected reliance and re-evaluate.
+A new enabling technology can reopen an old candidate. Require fresh tests
+and a new decision linked to the old one before adoption.
 
 ## Oversight protocol
 

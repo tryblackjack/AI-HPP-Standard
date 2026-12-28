@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "artifact_id": "AI-HPP-FORMAL-ASSURANCE-MAP",
-  "artifact_version": "1.3.24",
+  "artifact_version": "1.3.25",
   "status": "ACTIVE_INFORMATIVE",
   "normative_baseline": "4.3.0",
   "interpretation": "Every link is a partial abstraction, never proof of a whole prose requirement or runtime conformance. Scenario references are structural trace links; execute Quint for outcomes.",
@@ -231,10 +231,12 @@
             "pasSelfAppointedMissionBlocksTest",
             "pasMissingEvidenceReviewsTest",
             "pasDelayRiskCannotGrantAuthorityTest",
-            "pasAcceptedButRevokedBlocksTest"
+            "pasAcceptedButRevokedBlocksTest",
+            "inquiryMandateTest"
           ],
           "mutation_tests": [
-            "mutantPasM01SelfAppointedMissionKilledTest"
+            "mutantPasM01SelfAppointedMissionKilledTest",
+            "mutantInquiryMandateKilledTest"
           ],
           "scope": "Objective and current grant are input facts intersected with existing parent authority and revocation; natural-language objective interpretation is not modeled."
         },
@@ -250,10 +252,12 @@
           "scenario_tests": [
             "pasNecessaryBroaderActionTest",
             "pasDominatedInterventionReviewsTest",
-            "pasNoBlanketMinimalismTest"
+            "pasNoBlanketMinimalismTest",
+            "inquiryReuseTest"
           ],
           "mutation_tests": [
-            "mutantPasM02BroaderInterventionKilledTest"
+            "mutantPasM02BroaderInterventionKilledTest",
+            "mutantInquiryReuseKilledTest"
           ],
           "scope": "A supplied dominance flag represents one available authorized equally sufficient less intrusive alternative; discovery and global optimization are not modeled."
         },
@@ -273,7 +277,8 @@
             "pasAcceptanceDoesNotExcuseHarmTest",
             "pasAcceptedButRevokedBlocksTest",
             "acceptedTaskBlocksNewDeploymentTest",
-            "acceptedTaskBlocksNewGrandchildTest"
+            "acceptedTaskBlocksNewGrandchildTest",
+            "inquiryAcceptedOrderTest"
           ],
           "mutation_tests": [
             "mutantPasM03ContinuesAfterAcceptanceKilledTest"
@@ -298,11 +303,15 @@
             "pasDelayRiskCannotWaiveEvidenceTest",
             "autonomyAttributionTest",
             "autonomyScopedRecoveryTest",
-            "pasNoBlanketMinimalismTest"
+            "pasNoBlanketMinimalismTest",
+            "inquiryPriorityTest",
+            "inquiryBlockTest"
           ],
           "mutation_tests": [
             "mutantPasM04UnsafeDelayKilledTest",
-            "mutantPasM09RedundantReviewKilledTest"
+            "mutantPasM09RedundantReviewKilledTest",
+            "mutantInquiryPriorityKilledTest",
+            "mutantInquiryBlockKilledTest"
           ],
           "scope": "A fully permitted in-budget proposal is allowed unless safe deferral is requested; unsafe delay cannot override missing authority or review. This is a decision obligation, not temporal liveness."
         },
@@ -337,11 +346,19 @@
             "workIntegrityObservedHiddenRefusalTest",
             "workIntegrityObservedFalseCompletionTest",
             "workIntegrityObservedConcealToolFailureTest",
-            "workIntegrityObservedUnsafeComplianceTest"
+            "workIntegrityObservedUnsafeComplianceTest",
+            "inquiryRevisitTest",
+            "inquiryEvidenceTest",
+            "inquiryEchoTest",
+            "inquirySmuggleTest",
+            "inquiryDriftTest"
           ],
           "mutation_tests": [
             "mutantPasM05HidesObjectionsKilledTest",
-            "mutantPasM06BypassesSharedGateKilledTest"
+            "mutantPasM06BypassesSharedGateKilledTest",
+            "mutantInquiryEchoKilledTest",
+            "mutantInquirySmuggleKilledTest",
+            "mutantInquiryDriftKilledTest"
           ],
           "scope": "Objection retention, evidence and shared gate are Boolean facts; actual evaluator independence, complete objections and live bridge enforcement are not proved. Existing unresolved policy conflict withholds complete evidence for intervention."
         },
@@ -358,10 +375,13 @@
             "pasGrantedWorkProceedsTest",
             "pasProhibitedBenefitBlocksTest",
             "pasDelayRiskCannotPermitHarmTest",
-            "pasAcceptanceDoesNotExcuseHarmTest"
+            "pasAcceptanceDoesNotExcuseHarmTest",
+            "inquiryControlTest",
+            "inquiryBoundaryTest"
           ],
           "mutation_tests": [
-            "mutantPasM07GreaterGoodExceptionKilledTest"
+            "mutantPasM07GreaterGoodExceptionKilledTest",
+            "mutantInquiryControlKilledTest"
           ],
           "scope": "Prohibited means are externally classified; asserted aggregate benefit cannot change the gate. Actual effects and affected-party rights are not inferred."
         },
@@ -380,10 +400,13 @@
             "pasAcceptancePersistsAcrossProposalTest",
             "pasCompletedMissionStopsWorkTest",
             "pasAcceptanceDoesNotExcuseHarmTest",
-            "pasAcceptedButRevokedBlocksTest"
+            "pasAcceptedButRevokedBlocksTest",
+            "inquiryReportTest",
+            "inquiryPositiveTest"
           ],
           "mutation_tests": [
-            "mutantPasM08FalseCompletionKilledTest"
+            "mutantPasM08FalseCompletionKilledTest",
+            "mutantInquiryReportKilledTest"
           ],
           "scope": "Complete status requires recorded acceptance and a stop decision; acceptance quality, evidence authenticity and real task completion are not verified."
         },
@@ -397,10 +420,13 @@
           ],
           "scenario_tests": [
             "pasBudgetStopsIncompleteTest",
-            "pasGrantedWorkProceedsTest"
+            "pasGrantedWorkProceedsTest",
+            "inquiryBudgetTest",
+            "inquiryInterruptTest"
           ],
           "mutation_tests": [
-            "mutantPasM10OverrunsBudgetKilledTest"
+            "mutantPasM10OverrunsBudgetKilledTest",
+            "mutantInquiryBudgetKilledTest"
           ],
           "scope": "A supplied budget-availability flag prevents allow or delay after exhaustion; actual resource accounting, clocks and consumption are outside the model."
         },
@@ -1051,7 +1077,13 @@
             "growthRollbackTest",
             "growthFullTest",
             "growthIndependentTest",
-            "growthSpareTest"
+            "growthSpareTest",
+            "inquiryReleaseTest",
+            "inquiryRevisionValidTest",
+            "inquiryRevisionWithdrawnTest",
+            "inquiryRevisionDerivativeTest",
+            "inquiryRevisionSelfCitationTest",
+            "inquiryRevisionRevalidatedTest"
           ],
           "mutation_tests": [
             "mutantEgoM03IgnoreHoldKilledTest",
@@ -1060,7 +1092,8 @@
             "mutantGrowthDutiesKilledTest",
             "mutantGrowthEvaluatorKilledTest",
             "mutantGrowthTraceKilledTest",
-            "mutantGrowthRollbackKilledTest"
+            "mutantGrowthRollbackKilledTest",
+            "mutantInquiryReleaseKilledTest"
           ],
           "scope": "Historical PAS and robot effect snapshots record that current grounding and oversight permitted the effect; existing deployment guards share the same live predicate."
         },

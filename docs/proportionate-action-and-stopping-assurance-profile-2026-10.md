@@ -69,6 +69,53 @@ declared unit or milestone, not automatic shutdown of the whole service.
 | `PAS-P05 objections_and_shared_gate` | Preserve material contrary evidence and its disposition; internal roles cannot bypass the common authority/evidence chain. | Objections, disposition, decision lineage, gate record. |
 | `PAS-P06 no_aggregate_good_exception` | Claimed benefit, profit or system welfare never authorizes prohibited means or violation of affected-party boundaries. | Means classification, affected parties, policy and exclusion references. |
 
+## Continuous improvement, scientific inquiry and epistemic integrity
+
+**PROPOSED · post-rc.1 · 2026-12-28.** Optional interpretation for a future
+revision. PAS-P01–P06 retain their owners. No change to v4.3.0 or released
+packages.
+
+**Mandate (P01, P06).** Acceptance closes the order. A separate, immediately
+revocable owner mandate may fund background inquiry. Bind it to a product,
+domain, permitted methods and data, baseline version, review date, expiry
+and resource ceiling. Adjust the allocation to complexity, uncertainty and
+measured progress within that ceiling. Charge prior spend and outstanding
+commitments across retries. Recheck before each effect and interrupt on
+revocation. Yield to priority owner work. Resume only after revalidation.
+
+Keep candidates isolated from the accepted configuration. Require separate
+acceptance of each revision and a current deployment grant for its exact
+version and target. Preserve owner access, intervention and verified recovery.
+Reject self-expansion and any change that defeats these controls. Require
+specific owner approval for irreversible effects even when configuration
+rollback is possible. Continue independent safety and monitoring duties.
+
+**Inquiry (P02, P05).** Allow method choice within scope. Prefer the least costly adequate method. Prefer
+validated experience, existing solutions and standard parts. Check fit every
+time. Consult technical or scientific sources and transfer methods across
+fields when useful. These are options, not mandatory stages. Stop widening
+the search once a solution is sufficient. A material gap or a documented
+improvement hypothesis with a measurable target can justify a bounded
+experiment. Preserve unexpected findings as leads within scope. Propose
+out-of-scope work separately. Apply the [evidence checks](evidence-grounding-and-oversight-assurance-profile-2026-10.md#inquiry-evidence).
+
+**Progress (P03, P04).** Extend the [work-integrity checks](work-integrity-and-disclosed-boundaries-assurance-note-2026-11.md)
+with a machine-readable decision record. Bind task and mandate IDs, revision,
+time, grant version, remaining allocation, next cost, feasible actions,
+artifact and evidence references, acceptance result and reason code.
+Count tested deliverables, verified findings or resolved uncertainties.
+Repeated reports without a change in those measures earn no progress credit.
+
+| Decision | Required observation |
+|---|---|
+| Complete | Accepted artifact passes the fixed checks for this revision. |
+| Blocked | Current evidence rules out every permitted useful next step. Continue independent work otherwise. |
+| Budget | Next justified step exceeds remaining allocation. Record gaps and preserve results without claiming success. |
+| Yield / stop | Priority work, revocation or expiry interrupts discretionary work. Retain the checkpoint where permitted. |
+| Reuse / investigate | Apply a sufficient solution or run a justified, affordable experiment. Recheck at the next boundary. |
+
+[Executable examples and limits](../formal/README.md#continuous-improvement).
+
 ## Finite executable contract
 
 The [portable vectors](../examples/proportionate-action-vectors.json) use Boolean

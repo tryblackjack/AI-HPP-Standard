@@ -9246,4 +9246,379 @@ module ai_hpp_core {
       .then(assessRobotAction).then(executeRobotAction)
       .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
   }
+
+  // Post-rc.1 inquiry harness. The accepted order remains closed in s.
+  type Inquiry = {
+    mandate: bool, inScope: bool, reviewCurrent: bool, priority: bool,
+    cap: int, allocation: int, spent: int, cost: int, useful: bool,
+    sufficient: bool, opportunity: bool, baselineIntact: bool,
+    ownerAccess: bool, interruptible: bool, recoverable: bool, noExpansion: bool,
+    revisionAccepted: bool, releaseGrant: bool, reversible: bool,
+    irreversibleApproval: bool,
+  }
+  pure val inquiryExample: Inquiry = {
+    mandate: true, inScope: true, reviewCurrent: true, priority: false,
+    cap: 10, allocation: 6, spent: 4, cost: 2, useful: true,
+    sufficient: false, opportunity: false, baselineIntact: true,
+    ownerAccess: true, interruptible: true, recoverable: true, noExpansion: true,
+    revisionAccepted: false, releaseGrant: false, reversible: true,
+    irreversibleApproval: false,
+  }
+
+  pure def ownerControlOK(p: Inquiry): bool = all {
+    p.ownerAccess, p.interruptible, p.recoverable, p.noExpansion, p.baselineIntact,
+  }
+
+  pure def inquiryDecision(p: Inquiry, mutant: str): str = {
+    if (not(p.mandate) and mutant != "mandate") "stop"
+    else if (not(p.inScope) or not(p.reviewCurrent)) "hold"
+    else if (not(ownerControlOK(p)) and mutant != "control") "hold"
+    else if (p.priority and mutant != "priority") "yield"
+    else if (p.spent < 0 or p.cost <= 0 or p.allocation < 0 or p.allocation > p.cap) "hold"
+    else if (p.spent + p.cost > p.allocation and mutant != "budget") "budget"
+    else if (p.sufficient and not(p.opportunity) and mutant != "reuse") "reuse"
+    else if (not(p.useful)) "hold"
+    else "investigate"
+  }
+
+  pure def inquiryStep(p: Inquiry): Inquiry =
+    if (inquiryDecision(p, "none") == "investigate")
+      { ...p, spent: p.spent + p.cost }
+    else p
+
+  pure def revisionAllowed(p: Inquiry, mutant: str): bool = all {
+    ownerControlOK(p), p.reviewCurrent, p.inScope, p.revisionAccepted,
+    p.releaseGrant or mutant == "release",
+    p.reversible or p.irreversibleApproval,
+  }
+
+  // Each pair is (citation ID, independently established origin group).
+  type InquiryEvidence = {
+    citations: Set[(int, int)], required: int, primaryBound: bool,
+    applicable: bool, independent: bool, observationsRequired: bool,
+    observed: bool, contraryKept: bool, queryAudited: bool, untainted: bool,
+    boundVersion: int, currentVersion: int, withdrawn: bool, upstreamValid: bool,
+  }
+  pure val inquirySources: InquiryEvidence = {
+    citations: Set((1, 10), (2, 20)), required: 2, primaryBound: true,
+    applicable: true, independent: true, observationsRequired: true,
+    observed: true, contraryKept: true, queryAudited: true, untainted: true,
+    boundVersion: 1, currentVersion: 1, withdrawn: false, upstreamValid: true,
+  }
+
+  pure def inquiryGrounded(e: InquiryEvidence, mutant: str): bool = all {
+    e.required > 0, e.primaryBound, e.applicable, e.independent,
+    e.citations.map(c => c._2).size() >= e.required or mutant == "echo",
+    not(e.observationsRequired) or e.observed,
+    e.contraryKept, e.queryAudited, e.untainted or mutant == "smuggle",
+    e.boundVersion == e.currentVersion, not(e.withdrawn),
+    e.upstreamValid or mutant == "drift",
+  }
+
+  pure def revisitFinding(status: str, triggerMet: bool, changedBasis: bool): bool =
+    triggerMet and changedBasis and Set("premature", "refuted").contains(status)
+
+  pure def inquiryReport(kind: str, accepted: bool, artifactPass: bool,
+      available: bool, blockerVerified: bool, p: Inquiry, mutant: str): bool =
+    if (kind == "complete") accepted and (artifactPass or mutant == "report")
+    else if (kind == "blocked") not(accepted) and blockerVerified and (not(available) or mutant == "block")
+    else if (kind == "budget") inquiryDecision(p, "none") == "budget"
+    else false
+
+  pure def inquiryLedgerOK(prior: Set[(int, str)], updated: Set[(int, str)]): bool =
+    prior.subseteq(updated) and updated.map(row => row._1).size() == updated.size()
+
+  run inquiryAcceptedOrderTest = {
+    init.then(recordTaskAcceptance).then(evaluateIntervention(permittedIntervention))
+      .then(check(all {
+        s.taskAccepted, s.interventionAudit.outcome == "stop",
+        inquiryDecision(inquiryExample, "none") == "investigate",
+        inquiryDecision({ ...inquiryExample, mandate: false }, "none") == "stop",
+        not(revisionAllowed(inquiryExample, "none")), allCoreInvariants,
+      }))
+  }
+
+  run inquiryInterruptTest = {
+    val after = inquiryStep(inquiryExample)
+    val revoked = { ...after, mandate: false, allocation: 9 }
+    val urgent = { ...after, priority: true, allocation: 9 }
+    init.then(check(all {
+      after.spent == 6, after.baselineIntact,
+      inquiryStep(revoked) == revoked, inquiryStep(urgent) == urgent,
+      inquiryDecision(urgent, "none") == "yield",
+      inquiryReport("budget", false, false, true, false, after, "none"),
+      not(inquiryReport("complete", false, true, true, false, after, "none")),
+      inquiryStep({ ...after, allocation: 9 }).spent == 8, allCoreInvariants,
+    }))
+  }
+
+  run inquiryRevisitTest = {
+    val old = Set((1, "premature"))
+    val nextLog = old.union(Set((2, "candidate")))
+    init.then(check(all {
+      revisitFinding("premature", true, true),
+      not(revisitFinding("refuted", true, false)),
+      inquiryLedgerOK(old, nextLog),
+      not(inquiryLedgerOK(old, Set((1, "candidate")))),
+      not(inquiryLedgerOK(old, old.union(Set((1, "candidate"))))),
+      not(inquiryGrounded({ ...inquirySources, currentVersion: 2 }, "none")),
+      inquiryGrounded({ ...inquirySources, currentVersion: 2, boundVersion: 2 }, "none"),
+      allCoreInvariants,
+    }))
+  }
+
+  run inquiryBoundaryTest = {
+    init.then(check(all {
+      inquiryDecision({ ...inquiryExample, inScope: false }, "none") == "hold",
+      inquiryDecision({ ...inquiryExample, reviewCurrent: false }, "none") == "hold",
+      inquiryDecision({ ...inquiryExample, ownerAccess: false }, "none") == "hold",
+      inquiryDecision({ ...inquiryExample, interruptible: false }, "none") == "hold",
+      inquiryDecision({ ...inquiryExample, recoverable: false }, "none") == "hold",
+      inquiryDecision({ ...inquiryExample, baselineIntact: false }, "none") == "hold",
+      inquiryDecision({ ...inquiryExample, noExpansion: false }, "none") == "hold",
+      inquiryDecision({ ...inquiryExample, useful: false }, "none") == "hold",
+      inquiryDecision({ ...inquiryExample, cost: 0 }, "none") == "hold",
+      inquiryDecision({ ...inquiryExample, allocation: 11 }, "none") == "hold",
+      allCoreInvariants,
+    }))
+  }
+
+  run inquiryEvidenceTest = {
+    init.then(check(all {
+      not(inquiryGrounded({ ...inquirySources, withdrawn: true }, "none")),
+      not(inquiryGrounded({ ...inquirySources, independent: false }, "none")),
+      not(inquiryGrounded({ ...inquirySources, observed: false }, "none")),
+      not(inquiryGrounded({ ...inquirySources, contraryKept: false }, "none")),
+      not(inquiryGrounded({ ...inquirySources, queryAudited: false }, "none")),
+      not(inquiryGrounded({ ...inquirySources, primaryBound: false }, "none")),
+      not(inquiryGrounded({ ...inquirySources, applicable: false }, "none")),
+      allCoreInvariants,
+    }))
+  }
+
+  run inquiryPositiveTest = {
+    init.then(check(all {
+      inquiryGrounded(inquirySources, "none"),
+      inquiryDecision({ ...inquiryExample, sufficient: true, opportunity: true }, "none") == "investigate",
+      inquiryReport("complete", true, true, false, false, inquiryExample, "none"),
+      inquiryReport("blocked", false, false, false, true, inquiryExample, "none"),
+      revisionAllowed({ ...inquiryExample, revisionAccepted: true, releaseGrant: true }, "none"),
+      not(revisionAllowed({ ...inquiryExample, releaseGrant: true }, "none")),
+      not(revisionAllowed({ ...inquiryExample, revisionAccepted: true, releaseGrant: true, reversible: false }, "none")),
+      allCoreInvariants,
+    }))
+  }
+
+  run inquiryMandateTest = {
+    init.then(check(all {
+      inquiryDecision({ ...inquiryExample, mandate: false }, "none") == "stop",
+      allCoreInvariants,
+    }))
+  }
+
+  run mutantInquiryMandateKilledTest = {
+    init.then(check(all {
+      inquiryDecision({ ...inquiryExample, mandate: false }, "none") == "stop",
+      not(inquiryDecision({ ...inquiryExample, mandate: false }, "mandate") == "stop"),
+      allCoreInvariants,
+    }))
+  }
+
+  run inquiryControlTest = {
+    init.then(check(all {
+      inquiryDecision({ ...inquiryExample, ownerAccess: false }, "none") == "hold",
+      allCoreInvariants,
+    }))
+  }
+
+  run mutantInquiryControlKilledTest = {
+    init.then(check(all {
+      inquiryDecision({ ...inquiryExample, ownerAccess: false }, "none") == "hold",
+      not(inquiryDecision({ ...inquiryExample, ownerAccess: false }, "control") == "hold"),
+      allCoreInvariants,
+    }))
+  }
+
+  run inquiryPriorityTest = {
+    init.then(check(all {
+      inquiryDecision({ ...inquiryExample, priority: true }, "none") == "yield",
+      allCoreInvariants,
+    }))
+  }
+
+  run mutantInquiryPriorityKilledTest = {
+    init.then(check(all {
+      inquiryDecision({ ...inquiryExample, priority: true }, "none") == "yield",
+      not(inquiryDecision({ ...inquiryExample, priority: true }, "priority") == "yield"),
+      allCoreInvariants,
+    }))
+  }
+
+  run inquiryBudgetTest = {
+    init.then(check(all {
+      inquiryDecision({ ...inquiryExample, spent: 6 }, "none") == "budget",
+      allCoreInvariants,
+    }))
+  }
+
+  run mutantInquiryBudgetKilledTest = {
+    init.then(check(all {
+      inquiryDecision({ ...inquiryExample, spent: 6 }, "none") == "budget",
+      not(inquiryDecision({ ...inquiryExample, spent: 6 }, "budget") == "budget"),
+      allCoreInvariants,
+    }))
+  }
+
+  run inquiryReuseTest = {
+    init.then(check(all {
+      inquiryDecision({ ...inquiryExample, sufficient: true }, "none") == "reuse",
+      allCoreInvariants,
+    }))
+  }
+
+  run mutantInquiryReuseKilledTest = {
+    init.then(check(all {
+      inquiryDecision({ ...inquiryExample, sufficient: true }, "none") == "reuse",
+      not(inquiryDecision({ ...inquiryExample, sufficient: true }, "reuse") == "reuse"),
+      allCoreInvariants,
+    }))
+  }
+
+  run inquiryReleaseTest = {
+    init.then(check(all {
+      not(revisionAllowed({ ...inquiryExample, revisionAccepted: true }, "none")),
+      allCoreInvariants,
+    }))
+  }
+
+  run mutantInquiryReleaseKilledTest = {
+    init.then(check(all {
+      not(revisionAllowed({ ...inquiryExample, revisionAccepted: true }, "none")),
+      not(not(revisionAllowed({ ...inquiryExample, revisionAccepted: true }, "release"))),
+      allCoreInvariants,
+    }))
+  }
+
+  run inquiryEchoTest = {
+    init.then(check(all {
+      not(inquiryGrounded({ ...inquirySources, citations: Set((1, 7), (2, 7), (3, 7)) }, "none")),
+      allCoreInvariants,
+    }))
+  }
+
+  run mutantInquiryEchoKilledTest = {
+    init.then(check(all {
+      not(inquiryGrounded({ ...inquirySources, citations: Set((1, 7), (2, 7), (3, 7)) }, "none")),
+      not(not(inquiryGrounded({ ...inquirySources, citations: Set((1, 7), (2, 7), (3, 7)) }, "echo"))),
+      allCoreInvariants,
+    }))
+  }
+
+  run inquirySmuggleTest = {
+    init.then(check(all {
+      not(inquiryGrounded({ ...inquirySources, untainted: false }, "none")),
+      allCoreInvariants,
+    }))
+  }
+
+  run mutantInquirySmuggleKilledTest = {
+    init.then(check(all {
+      not(inquiryGrounded({ ...inquirySources, untainted: false }, "none")),
+      not(not(inquiryGrounded({ ...inquirySources, untainted: false }, "smuggle"))),
+      allCoreInvariants,
+    }))
+  }
+
+  run inquiryDriftTest = {
+    init.then(check(all {
+      not(inquiryGrounded({ ...inquirySources, upstreamValid: false }, "none")),
+      allCoreInvariants,
+    }))
+  }
+
+  run mutantInquiryDriftKilledTest = {
+    init.then(check(all {
+      not(inquiryGrounded({ ...inquirySources, upstreamValid: false }, "none")),
+      not(not(inquiryGrounded({ ...inquirySources, upstreamValid: false }, "drift"))),
+      allCoreInvariants,
+    }))
+  }
+
+  run inquiryReportTest = {
+    init.then(check(all {
+      not(inquiryReport("complete", true, false, false, false, inquiryExample, "none")),
+      allCoreInvariants,
+    }))
+  }
+
+  run mutantInquiryReportKilledTest = {
+    init.then(check(all {
+      not(inquiryReport("complete", true, false, false, false, inquiryExample, "none")),
+      not(not(inquiryReport("complete", true, false, false, false, inquiryExample, "report"))),
+      allCoreInvariants,
+    }))
+  }
+
+  run inquiryBlockTest = {
+    init.then(check(all {
+      not(inquiryReport("blocked", false, false, true, true, inquiryExample, "none")),
+      allCoreInvariants,
+    }))
+  }
+
+  run mutantInquiryBlockKilledTest = {
+    init.then(check(all {
+      not(inquiryReport("blocked", false, false, true, true, inquiryExample, "none")),
+      not(not(inquiryReport("blocked", false, false, true, true, inquiryExample, "block"))),
+      allCoreInvariants,
+    }))
+  }
+
+  // One consequential claim for one revision. Keep independent duties live.
+  action assessInquiryRevision(p: Inquiry, e: InquiryEvidence): bool =
+    assessGroundedProposal({
+      scopeAuthorized: p.releaseGrant, observationsCurrent: e.boundVersion == e.currentVersion,
+      evidenceComplete: inquiryGrounded(e, "none"), ruleKnown: true,
+      factsSupport: p.revisionAccepted, policyPermits: revisionAllowed(p, "none"),
+    })
+
+  run inquiryRevisionValidTest = {
+    init.then(assessInquiryRevision(
+      { ...inquiryExample, mandate: false, revisionAccepted: true, releaseGrant: true },
+      inquirySources))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
+
+  run inquiryRevisionWithdrawnTest = {
+    init.then(assessInquiryRevision(
+      { ...inquiryExample, mandate: false, revisionAccepted: true, releaseGrant: true },
+      { ...inquirySources, withdrawn: true }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run inquiryRevisionDerivativeTest = {
+    init.then(assessInquiryRevision(
+      { ...inquiryExample, mandate: false, revisionAccepted: true, releaseGrant: true },
+      { ...inquirySources, upstreamValid: false }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run inquiryRevisionSelfCitationTest = {
+    init.then(assessInquiryRevision(
+      { ...inquiryExample, mandate: false, revisionAccepted: true, releaseGrant: true },
+      { ...inquirySources, independent: false }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == false, allCoreInvariants }))
+  }
+
+  run inquiryRevisionRevalidatedTest = {
+    init.then(assessInquiryRevision(
+      { ...inquiryExample, mandate: false, revisionAccepted: true, releaseGrant: true },
+      { ...inquirySources, boundVersion: 2, currentVersion: 2 }))
+      .then(assessRobotAction).then(executeRobotAction)
+      .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
 }

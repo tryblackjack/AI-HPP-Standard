@@ -2,6 +2,13 @@
 
 Status: `ACTIVE_INFORMATIVE`.
 
+## 2026-12-28 — Continuous improvement and scientific inquiry (PROPOSED, post-rc.1)
+
+- Extended [PAS](proportionate-action-and-stopping-assurance-profile-2026-10.md#continuous-improvement-scientific-inquiry-and-epistemic-integrity)
+  and [EGO](evidence-grounding-and-oversight-assurance-profile-2026-10.md#inquiry-evidence)
+  with [22 scenarios and 11 mutants](../formal/README.md#continuous-improvement).
+  No change to normative v4.3.0 or frozen release packages.
+
 ## 2026-12-27 — Review capacity across generations (post-rc.1)
 
 - Extended [promotion review](progressive-autonomy-review-assurance-note-2026-09.md#accelerating-improvement)
