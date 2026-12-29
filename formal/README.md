@@ -589,3 +589,33 @@ supply feasible actions, useful progress, source group assignments, query
 audit, dependency validity, resource estimates and grant facts. The ledger
 models immutable ID/status pairs. Five release traces exercise the common
 effect proxy. No live retrieval, dependency traversal or deployment is tested.
+
+### Proportionality and independent control
+
+**PROPOSED · post-rc.1 · 2026-12-29.** Run the core test command with
+`--match='^(assurance|mutant.*KilledTest)'` to include mutation witnesses.
+Map 1.3.26 adds 45 scenarios and 32 single-check mutants.
+
+| Review | Scope | Mutants |
+|---|---|---|
+| [Engineering](../docs/progressive-autonomy-review-assurance-note-2026-09.md#proportionate-engineering-verification) | Stage, checks, blockers, equivalent cost, competition, deadlines and independence | 7 |
+| [Finding](../docs/assurance-evaluation-and-technical-oversight.md#independent-decisions-and-causal-evidence) | Causal claims and contestable attribution | 5 |
+| [Telemetry](../docs/evidence-grounding-and-oversight-assurance-profile-2026-10.md#device-telemetry-and-digital-sovereignty) | Permission per operation, purpose, scope and revocation | 6 |
+| [Economy](../docs/constitutional-and-relational-layer.md#economic-autonomy-and-oversight) | Resource grants, intermediaries and oversight | 7 |
+| [Protection](../docs/constitutional-and-relational-layer.md#individual-life-and-non-domination) | Individual protection and authorized rescue | 7 |
+
+`engineeringDisposition` returns a review decision. An unsupported blocker
+requires correction and reassessment. Missing mandatory evidence holds
+acceptance. A cheaper equivalent calls for plan revision. Stage acceptance
+alone never authorizes deployment.
+
+Each `assurance<Name>Test` compares a passing fixture and a one-condition
+failure. Its `mutant<Name>KilledTest` omits that condition on the same input.
+In a disposable copy replace "none" with the predicate name in each of these
+32 negative scenarios only. Running `--match='^assurance'` then yields 32
+assertion failures and 13 unaffected passes.
+
+The effect proxy represents review admission. Applicability, equivalent
+coverage, cost comparisons, authorization, intent and provenance are external
+inputs. These cases neither select real product standards nor inspect live
+devices, transactions or physical actions.

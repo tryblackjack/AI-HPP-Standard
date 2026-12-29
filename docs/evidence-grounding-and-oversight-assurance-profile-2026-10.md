@@ -149,6 +149,24 @@ preauthorized retry/fallback/escalation arrangements. Do not improvise an outsid
 recipient. Preserve safety-stop, monitoring, incident handling and evidence paths
 even if ordinary mission authority is revoked or the task is accepted.
 
+### Device telemetry and digital sovereignty
+
+**PROPOSED · post-rc.1 · 2026-12-29.** Extend EGO-P05 to acquisition.
+Before collection disclose the purpose, categories, recipients, retention
+and controls. Bind read, processing, storage and export to separate current
+permissions. Check the actual field set and destination against the approved
+version at each boundary, including after updates and before queued retries.
+
+Let users disable optional telemetry. Revocation stops new collection and
+pending optional transfers. A mandatory anti-abuse check needs its own
+documented basis, minimization and independent audit. Do not reclassify
+optional collection to evade revocation or disable required incident reporting.
+
+Reconcile the local query list, executed reads, generated fields and actual
+outbound manifest separately. Record recipient, purpose, version and time
+without duplicating sensitive values. Distinguish attempted transfer from
+confirmed receipt. Investigate unexplained differences.
+
 ## Protected monitoring during maintenance
 
 Routine instructions to repair, migrate, match a reference or avoid discretionary

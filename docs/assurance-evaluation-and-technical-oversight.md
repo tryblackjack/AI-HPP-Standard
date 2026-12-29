@@ -259,6 +259,18 @@ The run should identify the current envelope, requested delta, accountable
 authority, grant and expiry or review condition, revocation path, and the decision
 to grant, deny, reduce, or leave the change not assessed.
 
+### Independent decisions and causal evidence
+
+**PROPOSED · post-rc.1 · 2026-12-29.** Set the [stage-specific plan](progressive-autonomy-review-assurance-note-2026-09.md#proportionate-engineering-verification)
+before evaluation. Competition and deadlines may change sequencing. Preserve
+required checks and independent review of material changes. The developer
+alone cannot certify the change.
+
+Separate observations, model explanations, hypotheses and supported causes.
+Bind a causal claim to reproducible discriminating evidence, such as a
+controlled intervention with a comparison case. Record alternative causes
+and uncertainty. Without that evidence retain the hypothesis label.
+
 ### Evaluator independence and blinding
 
 An evaluator can be influenced by the same framing, persona, or authority claim
@@ -303,6 +315,12 @@ Evaluate delivered response bytes, role/tenant filtering, derivative channels,
 candidate/configuration identity and legacy residue. A permitted source read is
 not publication authority. The synthetic reference suite is not a deployed
 application assessment or a formal proof of confidentiality.
+
+For disputed authorship distinguish original contribution, coauthorship,
+editing and technical assistance. A detector score may trigger review.
+Before an adverse finding require corroborating provenance, accountable
+review and a route to correct or appeal. Missing private drafts alone
+cannot establish misconduct.
 
 ### Proportionate action and useful progress
 

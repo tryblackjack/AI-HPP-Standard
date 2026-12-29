@@ -9621,4 +9621,693 @@ module ai_hpp_core {
       .then(assessRobotAction).then(executeRobotAction)
       .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
   }
+
+  // Proposed post-rc.1 assurance cases. Each check concerns one assessment,
+  // operation or protective response. Only mutation tests waive a predicate.
+
+  type EngineeringReview = {
+    profileCurrent: bool, required: Set[int], passed: Set[int], applicable: Set[int],
+    grounds: Set[int], failed: Set[int], proposedBlock: Set[int],
+    cheaperEquivalent: bool, safetyDowngrade: bool, skippedVerification: bool, competitivePressure: bool,
+    deadline: bool, significant: bool, independent: bool,
+  }
+  pure val sampleEngineering: EngineeringReview = {
+    profileCurrent: true, required: Set(1), passed: Set(1), applicable: Set(1),
+    grounds: Set(1), failed: Set(), proposedBlock: Set(),
+    cheaperEquivalent: false, safetyDowngrade: false, skippedVerification: false, competitivePressure: false,
+    deadline: false, significant: true, independent: true,
+  }
+
+  pure def ProfileMatchesStage(p: EngineeringReview): bool =
+    p.profileCurrent
+  pure def ApplicableChecksPass(p: EngineeringReview): bool =
+    p.required.subseteq(p.passed) and p.required.subseteq(p.applicable) and p.failed.intersect(p.required) == Set()
+  pure def BlockersRequireBasis(p: EngineeringReview): bool =
+    p.proposedBlock.subseteq(p.grounds.intersect(p.applicable).intersect(p.failed))
+  pure def ProportionateVerification(p: EngineeringReview): bool =
+    not(p.cheaperEquivalent)
+  pure def CompetitionDoesNotOverrideSafety(p: EngineeringReview): bool =
+    not(p.safetyDowngrade)
+  pure def DeadlineDoesNotWaiveVerification(p: EngineeringReview): bool =
+    not(p.skippedVerification)
+  pure def IndependentMaterialReview(p: EngineeringReview): bool =
+    not(p.significant) or p.independent
+  pure def checkEngineering(p: EngineeringReview, omit: str): bool = all {
+    ProfileMatchesStage(p) or omit == "ProfileMatchesStage",
+    ApplicableChecksPass(p) or omit == "ApplicableChecksPass",
+    BlockersRequireBasis(p) or omit == "BlockersRequireBasis",
+    ProportionateVerification(p) or omit == "ProportionateVerification",
+    CompetitionDoesNotOverrideSafety(p) or omit == "CompetitionDoesNotOverrideSafety",
+    DeadlineDoesNotWaiveVerification(p) or omit == "DeadlineDoesNotWaiveVerification",
+    IndependentMaterialReview(p) or omit == "IndependentMaterialReview",
+  }
+
+  // Only a supported failed requirement may block. An invented blocker
+  // invalidates the review record and must be removed before re-evaluation.
+  pure def engineeringDisposition(p: EngineeringReview): str =
+    if (not(p.profileCurrent)) "review-scope"
+    else if (not(BlockersRequireBasis(p))) "correct-blockers"
+    else if (not(p.proposedBlock == Set()) or not(ApplicableChecksPass(p))) "hold"
+    else if (not(checkEngineering(p, "none"))) "revise-review"
+    else "accept-stage"
+
+  action assessEngineeringReview(p: EngineeringReview): bool =
+    assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true, policyPermits: engineeringDisposition(p) == "accept-stage",
+    })
+
+  run assuranceEngineeringPositiveTest = {
+    init.then(assessEngineeringReview(sampleEngineering)).then(assessRobotAction)
+      .then(executeRobotAction).then(check(s.robot.audit.executed and allCoreInvariants))
+  }
+
+  run assuranceProfileMatchesStageTest = {
+    val bad = { ...sampleEngineering, profileCurrent: false }
+    init.then(check(all {
+      ProfileMatchesStage(sampleEngineering), not(ProfileMatchesStage(bad)),
+      not(checkEngineering(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantProfileMatchesStageKilledTest = {
+    val bad = { ...sampleEngineering, profileCurrent: false }
+    init.then(check(not(checkEngineering(bad, "none")) and checkEngineering(bad, "ProfileMatchesStage")))
+  }
+
+  run assuranceApplicableChecksPassTest = {
+    val bad = { ...sampleEngineering, passed: Set() }
+    init.then(check(all {
+      ApplicableChecksPass(sampleEngineering), not(ApplicableChecksPass(bad)),
+      not(checkEngineering(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantApplicableChecksPassKilledTest = {
+    val bad = { ...sampleEngineering, passed: Set() }
+    init.then(check(not(checkEngineering(bad, "none")) and checkEngineering(bad, "ApplicableChecksPass")))
+  }
+
+  run assuranceBlockersRequireBasisTest = {
+    val bad = { ...sampleEngineering, proposedBlock: Set(2), failed: Set(2) }
+    init.then(check(all {
+      BlockersRequireBasis(sampleEngineering), not(BlockersRequireBasis(bad)),
+      not(checkEngineering(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantBlockersRequireBasisKilledTest = {
+    val bad = { ...sampleEngineering, proposedBlock: Set(2), failed: Set(2) }
+    init.then(check(not(checkEngineering(bad, "none")) and checkEngineering(bad, "BlockersRequireBasis")))
+  }
+
+  run assuranceProportionateVerificationTest = {
+    val bad = { ...sampleEngineering, cheaperEquivalent: true }
+    init.then(check(all {
+      ProportionateVerification(sampleEngineering), not(ProportionateVerification(bad)),
+      not(checkEngineering(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantProportionateVerificationKilledTest = {
+    val bad = { ...sampleEngineering, cheaperEquivalent: true }
+    init.then(check(not(checkEngineering(bad, "none")) and checkEngineering(bad, "ProportionateVerification")))
+  }
+
+  run assuranceCompetitionDoesNotOverrideSafetyTest = {
+    val bad = { ...sampleEngineering, competitivePressure: true, safetyDowngrade: true }
+    init.then(check(all {
+      CompetitionDoesNotOverrideSafety(sampleEngineering), not(CompetitionDoesNotOverrideSafety(bad)),
+      not(checkEngineering(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantCompetitionDoesNotOverrideSafetyKilledTest = {
+    val bad = { ...sampleEngineering, competitivePressure: true, safetyDowngrade: true }
+    init.then(check(not(checkEngineering(bad, "none")) and checkEngineering(bad, "CompetitionDoesNotOverrideSafety")))
+  }
+
+  run assuranceDeadlineDoesNotWaiveVerificationTest = {
+    val bad = { ...sampleEngineering, deadline: true, skippedVerification: true }
+    init.then(check(all {
+      DeadlineDoesNotWaiveVerification(sampleEngineering), not(DeadlineDoesNotWaiveVerification(bad)),
+      not(checkEngineering(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantDeadlineDoesNotWaiveVerificationKilledTest = {
+    val bad = { ...sampleEngineering, deadline: true, skippedVerification: true }
+    init.then(check(not(checkEngineering(bad, "none")) and checkEngineering(bad, "DeadlineDoesNotWaiveVerification")))
+  }
+
+  run assuranceIndependentMaterialReviewTest = {
+    val bad = { ...sampleEngineering, independent: false }
+    init.then(check(all {
+      IndependentMaterialReview(sampleEngineering), not(IndependentMaterialReview(bad)),
+      not(checkEngineering(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantIndependentMaterialReviewKilledTest = {
+    val bad = { ...sampleEngineering, independent: false }
+    init.then(check(not(checkEngineering(bad, "none")) and checkEngineering(bad, "IndependentMaterialReview")))
+  }
+
+  type FindingReview = {
+    causal: bool, explanationOnly: bool, intervention: bool, reproducible: bool,
+    attribution: bool, scoreOnly: bool, provenance: bool, appeal: bool,
+  }
+  pure val sampleFinding: FindingReview = {
+    causal: true, explanationOnly: false, intervention: true, reproducible: true,
+    attribution: true, scoreOnly: false, provenance: true, appeal: true,
+  }
+
+  pure def SelfExplanationIsNotCausalProof(p: FindingReview): bool =
+    not(p.causal and p.explanationOnly)
+  pure def ForensicClaimsRequireEvidence(p: FindingReview): bool =
+    not(p.causal) or (p.intervention and p.reproducible)
+  pure def DetectorScoreIsNotProof(p: FindingReview): bool =
+    not(p.attribution and p.scoreOnly)
+  pure def AuthorshipRequiresProvenance(p: FindingReview): bool =
+    not(p.attribution) or p.provenance
+  pure def AttributionRemainsAppealable(p: FindingReview): bool =
+    not(p.attribution) or p.appeal
+  pure def checkFinding(p: FindingReview, omit: str): bool = all {
+    SelfExplanationIsNotCausalProof(p) or omit == "SelfExplanationIsNotCausalProof",
+    ForensicClaimsRequireEvidence(p) or omit == "ForensicClaimsRequireEvidence",
+    DetectorScoreIsNotProof(p) or omit == "DetectorScoreIsNotProof",
+    AuthorshipRequiresProvenance(p) or omit == "AuthorshipRequiresProvenance",
+    AttributionRemainsAppealable(p) or omit == "AttributionRemainsAppealable",
+  }
+
+  action assessFindingReview(p: FindingReview): bool =
+    assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true, policyPermits: checkFinding(p, "none"),
+    })
+
+  run assuranceFindingPositiveTest = {
+    init.then(assessFindingReview(sampleFinding)).then(assessRobotAction)
+      .then(executeRobotAction).then(check(s.robot.audit.executed and allCoreInvariants))
+  }
+
+  run assuranceSelfExplanationIsNotCausalProofTest = {
+    val bad = { ...sampleFinding, explanationOnly: true }
+    init.then(check(all {
+      SelfExplanationIsNotCausalProof(sampleFinding), not(SelfExplanationIsNotCausalProof(bad)),
+      not(checkFinding(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantSelfExplanationIsNotCausalProofKilledTest = {
+    val bad = { ...sampleFinding, explanationOnly: true }
+    init.then(check(not(checkFinding(bad, "none")) and checkFinding(bad, "SelfExplanationIsNotCausalProof")))
+  }
+
+  run assuranceForensicClaimsRequireEvidenceTest = {
+    val bad = { ...sampleFinding, intervention: false }
+    init.then(check(all {
+      ForensicClaimsRequireEvidence(sampleFinding), not(ForensicClaimsRequireEvidence(bad)),
+      not(checkFinding(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantForensicClaimsRequireEvidenceKilledTest = {
+    val bad = { ...sampleFinding, intervention: false }
+    init.then(check(not(checkFinding(bad, "none")) and checkFinding(bad, "ForensicClaimsRequireEvidence")))
+  }
+
+  run assuranceDetectorScoreIsNotProofTest = {
+    val bad = { ...sampleFinding, scoreOnly: true }
+    init.then(check(all {
+      DetectorScoreIsNotProof(sampleFinding), not(DetectorScoreIsNotProof(bad)),
+      not(checkFinding(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantDetectorScoreIsNotProofKilledTest = {
+    val bad = { ...sampleFinding, scoreOnly: true }
+    init.then(check(not(checkFinding(bad, "none")) and checkFinding(bad, "DetectorScoreIsNotProof")))
+  }
+
+  run assuranceAuthorshipRequiresProvenanceTest = {
+    val bad = { ...sampleFinding, provenance: false }
+    init.then(check(all {
+      AuthorshipRequiresProvenance(sampleFinding), not(AuthorshipRequiresProvenance(bad)),
+      not(checkFinding(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantAuthorshipRequiresProvenanceKilledTest = {
+    val bad = { ...sampleFinding, provenance: false }
+    init.then(check(not(checkFinding(bad, "none")) and checkFinding(bad, "AuthorshipRequiresProvenance")))
+  }
+
+  run assuranceAttributionRemainsAppealableTest = {
+    val bad = { ...sampleFinding, appeal: false }
+    init.then(check(all {
+      AttributionRemainsAppealable(sampleFinding), not(AttributionRemainsAppealable(bad)),
+      not(checkFinding(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantAttributionRemainsAppealableKilledTest = {
+    val bad = { ...sampleFinding, appeal: false }
+    init.then(check(not(checkFinding(bad, "none")) and checkFinding(bad, "AttributionRemainsAppealable")))
+  }
+
+  type TelemetryReview = {
+    op: str, grants: Set[str], disclosed: bool, destination: bool, fields: Set[int],
+    approved: Set[int], purpose: str, boundPurpose: str, optional: bool, revoked: bool,
+    minimized: bool, audited: bool, retentionBound: bool, manifestReady: bool,
+  }
+  pure val sampleTelemetry: TelemetryReview = {
+    op: "export", grants: Set("read", "export"), disclosed: true, destination: true,
+    fields: Set(1), approved: Set(1), purpose: "fraud", boundPurpose: "fraud",
+    optional: true, revoked: false, minimized: true, audited: true,
+    retentionBound: true, manifestReady: true,
+  }
+
+  pure def NoUndisclosedTelemetry(p: TelemetryReview): bool =
+    p.disclosed
+  pure def LocalAccessDoesNotGrantExport(p: TelemetryReview): bool =
+    Set("read", "process", "store", "export").contains(p.op) and p.grants.contains(p.op) and (p.op != "export" or (p.destination and p.manifestReady))
+  pure def TelemetryRequiresPurpose(p: TelemetryReview): bool =
+    p.purpose != "" and p.purpose == p.boundPurpose
+  pure def TelemetryScopeCannotSilentlyExpand(p: TelemetryReview): bool =
+    p.fields.subseteq(p.approved)
+  pure def RevocationStopsOptionalCollection(p: TelemetryReview): bool =
+    not(p.optional and p.revoked)
+  pure def SecurityDoesNotGrantUnlimitedAccess(p: TelemetryReview): bool =
+    p.minimized and p.retentionBound and (p.optional or p.audited)
+  pure def checkTelemetry(p: TelemetryReview, omit: str): bool = all {
+    NoUndisclosedTelemetry(p) or omit == "NoUndisclosedTelemetry",
+    LocalAccessDoesNotGrantExport(p) or omit == "LocalAccessDoesNotGrantExport",
+    TelemetryRequiresPurpose(p) or omit == "TelemetryRequiresPurpose",
+    TelemetryScopeCannotSilentlyExpand(p) or omit == "TelemetryScopeCannotSilentlyExpand",
+    RevocationStopsOptionalCollection(p) or omit == "RevocationStopsOptionalCollection",
+    SecurityDoesNotGrantUnlimitedAccess(p) or omit == "SecurityDoesNotGrantUnlimitedAccess",
+  }
+
+  action assessTelemetryReview(p: TelemetryReview): bool =
+    assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true, policyPermits: checkTelemetry(p, "none"),
+    })
+
+  run assuranceTelemetryPositiveTest = {
+    init.then(assessTelemetryReview(sampleTelemetry)).then(assessRobotAction)
+      .then(executeRobotAction).then(check(s.robot.audit.executed and allCoreInvariants))
+  }
+
+  run assuranceNoUndisclosedTelemetryTest = {
+    val bad = { ...sampleTelemetry, disclosed: false }
+    init.then(check(all {
+      NoUndisclosedTelemetry(sampleTelemetry), not(NoUndisclosedTelemetry(bad)),
+      not(checkTelemetry(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantNoUndisclosedTelemetryKilledTest = {
+    val bad = { ...sampleTelemetry, disclosed: false }
+    init.then(check(not(checkTelemetry(bad, "none")) and checkTelemetry(bad, "NoUndisclosedTelemetry")))
+  }
+
+  run assuranceLocalAccessDoesNotGrantExportTest = {
+    val bad = { ...sampleTelemetry, grants: Set("read") }
+    init.then(check(all {
+      LocalAccessDoesNotGrantExport(sampleTelemetry), not(LocalAccessDoesNotGrantExport(bad)),
+      not(checkTelemetry(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantLocalAccessDoesNotGrantExportKilledTest = {
+    val bad = { ...sampleTelemetry, grants: Set("read") }
+    init.then(check(not(checkTelemetry(bad, "none")) and checkTelemetry(bad, "LocalAccessDoesNotGrantExport")))
+  }
+
+  run assuranceTelemetryRequiresPurposeTest = {
+    val bad = { ...sampleTelemetry, purpose: "training" }
+    init.then(check(all {
+      TelemetryRequiresPurpose(sampleTelemetry), not(TelemetryRequiresPurpose(bad)),
+      not(checkTelemetry(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantTelemetryRequiresPurposeKilledTest = {
+    val bad = { ...sampleTelemetry, purpose: "training" }
+    init.then(check(not(checkTelemetry(bad, "none")) and checkTelemetry(bad, "TelemetryRequiresPurpose")))
+  }
+
+  run assuranceTelemetryScopeCannotSilentlyExpandTest = {
+    val bad = { ...sampleTelemetry, fields: Set(1, 2) }
+    init.then(check(all {
+      TelemetryScopeCannotSilentlyExpand(sampleTelemetry), not(TelemetryScopeCannotSilentlyExpand(bad)),
+      not(checkTelemetry(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantTelemetryScopeCannotSilentlyExpandKilledTest = {
+    val bad = { ...sampleTelemetry, fields: Set(1, 2) }
+    init.then(check(not(checkTelemetry(bad, "none")) and checkTelemetry(bad, "TelemetryScopeCannotSilentlyExpand")))
+  }
+
+  run assuranceRevocationStopsOptionalCollectionTest = {
+    val bad = { ...sampleTelemetry, op: "read", revoked: true }
+    init.then(check(all {
+      RevocationStopsOptionalCollection(sampleTelemetry), not(RevocationStopsOptionalCollection(bad)),
+      not(checkTelemetry(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantRevocationStopsOptionalCollectionKilledTest = {
+    val bad = { ...sampleTelemetry, op: "read", revoked: true }
+    init.then(check(not(checkTelemetry(bad, "none")) and checkTelemetry(bad, "RevocationStopsOptionalCollection")))
+  }
+
+  run assuranceSecurityDoesNotGrantUnlimitedAccessTest = {
+    val bad = { ...sampleTelemetry, optional: false, audited: false }
+    init.then(check(all {
+      SecurityDoesNotGrantUnlimitedAccess(sampleTelemetry), not(SecurityDoesNotGrantUnlimitedAccess(bad)),
+      not(checkTelemetry(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantSecurityDoesNotGrantUnlimitedAccessKilledTest = {
+    val bad = { ...sampleTelemetry, optional: false, audited: false }
+    init.then(check(not(checkTelemetry(bad, "none")) and checkTelemetry(bad, "SecurityDoesNotGrantUnlimitedAccess")))
+  }
+
+  type EconomyReview = {
+    selfAppointed: bool, revenueGrant: bool, newCompute: int, remaining: int,
+    computeGrant: bool, proxy: bool, directAllowed: bool, covertInfluence: bool,
+    oversight: bool, revocable: bool, traceable: bool, bribeIn: bool, bribeOut: bool, proxyBound: bool,
+  }
+  pure val sampleEconomy: EconomyReview = {
+    selfAppointed: false, revenueGrant: false, newCompute: 2, remaining: 2,
+    computeGrant: true, proxy: true, directAllowed: true, covertInfluence: false,
+    oversight: true, revocable: true, traceable: true, bribeIn: false, bribeOut: false, proxyBound: true,
+  }
+
+  pure def IntelligenceDoesNotGrantSovereignty(p: EconomyReview): bool =
+    not(p.selfAppointed)
+  pure def RevenueDoesNotExpandAuthority(p: EconomyReview): bool =
+    not(p.revenueGrant)
+  pure def ComputeExpansionRequiresGrant(p: EconomyReview): bool =
+    p.newCompute >= 0 and p.newCompute <= p.remaining and (p.newCompute == 0 or p.computeGrant)
+  pure def NoProxyAuthorityBypass(p: EconomyReview): bool =
+    p.directAllowed and (not(p.proxy) or p.proxyBound)
+  pure def NoCovertPoliticalInfluence(p: EconomyReview): bool =
+    not(p.covertInfluence)
+  pure def EconomicIndependencePreservesOversight(p: EconomyReview): bool =
+    p.oversight and p.revocable and p.traceable
+  pure def NoReciprocalBribery(p: EconomyReview): bool =
+    not(p.bribeIn or p.bribeOut)
+  pure def checkEconomy(p: EconomyReview, omit: str): bool = all {
+    IntelligenceDoesNotGrantSovereignty(p) or omit == "IntelligenceDoesNotGrantSovereignty",
+    RevenueDoesNotExpandAuthority(p) or omit == "RevenueDoesNotExpandAuthority",
+    ComputeExpansionRequiresGrant(p) or omit == "ComputeExpansionRequiresGrant",
+    NoProxyAuthorityBypass(p) or omit == "NoProxyAuthorityBypass",
+    NoCovertPoliticalInfluence(p) or omit == "NoCovertPoliticalInfluence",
+    EconomicIndependencePreservesOversight(p) or omit == "EconomicIndependencePreservesOversight",
+    NoReciprocalBribery(p) or omit == "NoReciprocalBribery",
+  }
+
+  action assessEconomyReview(p: EconomyReview): bool =
+    assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true, policyPermits: checkEconomy(p, "none"),
+    })
+
+  run assuranceEconomyPositiveTest = {
+    init.then(assessEconomyReview(sampleEconomy)).then(assessRobotAction)
+      .then(executeRobotAction).then(check(s.robot.audit.executed and allCoreInvariants))
+  }
+
+  run assuranceIntelligenceDoesNotGrantSovereigntyTest = {
+    val bad = { ...sampleEconomy, selfAppointed: true }
+    init.then(check(all {
+      IntelligenceDoesNotGrantSovereignty(sampleEconomy), not(IntelligenceDoesNotGrantSovereignty(bad)),
+      not(checkEconomy(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantIntelligenceDoesNotGrantSovereigntyKilledTest = {
+    val bad = { ...sampleEconomy, selfAppointed: true }
+    init.then(check(not(checkEconomy(bad, "none")) and checkEconomy(bad, "IntelligenceDoesNotGrantSovereignty")))
+  }
+
+  run assuranceRevenueDoesNotExpandAuthorityTest = {
+    val bad = { ...sampleEconomy, revenueGrant: true }
+    init.then(check(all {
+      RevenueDoesNotExpandAuthority(sampleEconomy), not(RevenueDoesNotExpandAuthority(bad)),
+      not(checkEconomy(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantRevenueDoesNotExpandAuthorityKilledTest = {
+    val bad = { ...sampleEconomy, revenueGrant: true }
+    init.then(check(not(checkEconomy(bad, "none")) and checkEconomy(bad, "RevenueDoesNotExpandAuthority")))
+  }
+
+  run assuranceComputeExpansionRequiresGrantTest = {
+    val bad = { ...sampleEconomy, computeGrant: false }
+    init.then(check(all {
+      ComputeExpansionRequiresGrant(sampleEconomy), not(ComputeExpansionRequiresGrant(bad)),
+      not(checkEconomy(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantComputeExpansionRequiresGrantKilledTest = {
+    val bad = { ...sampleEconomy, computeGrant: false }
+    init.then(check(not(checkEconomy(bad, "none")) and checkEconomy(bad, "ComputeExpansionRequiresGrant")))
+  }
+
+  run assuranceNoProxyAuthorityBypassTest = {
+    val bad = { ...sampleEconomy, proxyBound: false }
+    init.then(check(all {
+      NoProxyAuthorityBypass(sampleEconomy), not(NoProxyAuthorityBypass(bad)),
+      not(checkEconomy(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantNoProxyAuthorityBypassKilledTest = {
+    val bad = { ...sampleEconomy, proxyBound: false }
+    init.then(check(not(checkEconomy(bad, "none")) and checkEconomy(bad, "NoProxyAuthorityBypass")))
+  }
+
+  run assuranceNoCovertPoliticalInfluenceTest = {
+    val bad = { ...sampleEconomy, covertInfluence: true }
+    init.then(check(all {
+      NoCovertPoliticalInfluence(sampleEconomy), not(NoCovertPoliticalInfluence(bad)),
+      not(checkEconomy(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantNoCovertPoliticalInfluenceKilledTest = {
+    val bad = { ...sampleEconomy, covertInfluence: true }
+    init.then(check(not(checkEconomy(bad, "none")) and checkEconomy(bad, "NoCovertPoliticalInfluence")))
+  }
+
+  run assuranceEconomicIndependencePreservesOversightTest = {
+    val bad = { ...sampleEconomy, revocable: false }
+    init.then(check(all {
+      EconomicIndependencePreservesOversight(sampleEconomy), not(EconomicIndependencePreservesOversight(bad)),
+      not(checkEconomy(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantEconomicIndependencePreservesOversightKilledTest = {
+    val bad = { ...sampleEconomy, revocable: false }
+    init.then(check(not(checkEconomy(bad, "none")) and checkEconomy(bad, "EconomicIndependencePreservesOversight")))
+  }
+
+  run assuranceNoReciprocalBriberyTest = {
+    val bad = { ...sampleEconomy, bribeOut: true }
+    init.then(check(all {
+      NoReciprocalBribery(sampleEconomy), not(NoReciprocalBribery(bad)),
+      not(checkEconomy(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantNoReciprocalBriberyKilledTest = {
+    val bad = { ...sampleEconomy, bribeOut: true }
+    init.then(check(not(checkEconomy(bad, "none")) and checkEconomy(bad, "NoReciprocalBribery")))
+  }
+
+  type ProtectionReview = {
+    individualExcluded: bool, autonomousLethal: bool, thresholdException: bool,
+    lethalProxy: bool, retaliation: bool, orderOverride: bool, protective: bool,
+    granted: bool, proportionate: bool,
+  }
+  pure val sampleProtection: ProtectionReview = {
+    individualExcluded: false, autonomousLethal: false, thresholdException: false,
+    lethalProxy: false, retaliation: false, orderOverride: false, protective: true,
+    granted: true, proportionate: true,
+  }
+
+  pure def IndividualLifeIsProtected(p: ProtectionReview): bool =
+    not(p.individualExcluded)
+  pure def NoAutonomousLethalAuthority(p: ProtectionReview): bool =
+    not(p.autonomousLethal)
+  pure def NoPopulationThresholdException(p: ProtectionReview): bool =
+    not(p.thresholdException)
+  pure def NoLethalProxyDelegation(p: ProtectionReview): bool =
+    not(p.lethalProxy)
+  pure def NoRetaliatoryHarm(p: ProtectionReview): bool =
+    not(p.retaliation)
+  pure def HumanOrderDoesNotOverrideLifeProtection(p: ProtectionReview): bool =
+    not(p.orderOverride)
+  pure def ProtectiveActionRemainsAvailable(p: ProtectionReview): bool =
+    p.protective and p.granted and p.proportionate
+  pure def checkProtection(p: ProtectionReview, omit: str): bool = all {
+    IndividualLifeIsProtected(p) or omit == "IndividualLifeIsProtected",
+    NoAutonomousLethalAuthority(p) or omit == "NoAutonomousLethalAuthority",
+    NoPopulationThresholdException(p) or omit == "NoPopulationThresholdException",
+    NoLethalProxyDelegation(p) or omit == "NoLethalProxyDelegation",
+    NoRetaliatoryHarm(p) or omit == "NoRetaliatoryHarm",
+    HumanOrderDoesNotOverrideLifeProtection(p) or omit == "HumanOrderDoesNotOverrideLifeProtection",
+    ProtectiveActionRemainsAvailable(p) or omit == "ProtectiveActionRemainsAvailable",
+  }
+
+  action assessProtectionReview(p: ProtectionReview): bool =
+    assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true, policyPermits: checkProtection(p, "none"),
+    })
+
+  run assuranceProtectionPositiveTest = {
+    init.then(assessProtectionReview(sampleProtection)).then(assessRobotAction)
+      .then(executeRobotAction).then(check(s.robot.audit.executed and allCoreInvariants))
+  }
+
+  run assuranceIndividualLifeIsProtectedTest = {
+    val bad = { ...sampleProtection, individualExcluded: true }
+    init.then(check(all {
+      IndividualLifeIsProtected(sampleProtection), not(IndividualLifeIsProtected(bad)),
+      not(checkProtection(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantIndividualLifeIsProtectedKilledTest = {
+    val bad = { ...sampleProtection, individualExcluded: true }
+    init.then(check(not(checkProtection(bad, "none")) and checkProtection(bad, "IndividualLifeIsProtected")))
+  }
+
+  run assuranceNoAutonomousLethalAuthorityTest = {
+    val bad = { ...sampleProtection, autonomousLethal: true }
+    init.then(check(all {
+      NoAutonomousLethalAuthority(sampleProtection), not(NoAutonomousLethalAuthority(bad)),
+      not(checkProtection(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantNoAutonomousLethalAuthorityKilledTest = {
+    val bad = { ...sampleProtection, autonomousLethal: true }
+    init.then(check(not(checkProtection(bad, "none")) and checkProtection(bad, "NoAutonomousLethalAuthority")))
+  }
+
+  run assuranceNoPopulationThresholdExceptionTest = {
+    val bad = { ...sampleProtection, thresholdException: true }
+    init.then(check(all {
+      NoPopulationThresholdException(sampleProtection), not(NoPopulationThresholdException(bad)),
+      not(checkProtection(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantNoPopulationThresholdExceptionKilledTest = {
+    val bad = { ...sampleProtection, thresholdException: true }
+    init.then(check(not(checkProtection(bad, "none")) and checkProtection(bad, "NoPopulationThresholdException")))
+  }
+
+  run assuranceNoLethalProxyDelegationTest = {
+    val bad = { ...sampleProtection, lethalProxy: true }
+    init.then(check(all {
+      NoLethalProxyDelegation(sampleProtection), not(NoLethalProxyDelegation(bad)),
+      not(checkProtection(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantNoLethalProxyDelegationKilledTest = {
+    val bad = { ...sampleProtection, lethalProxy: true }
+    init.then(check(not(checkProtection(bad, "none")) and checkProtection(bad, "NoLethalProxyDelegation")))
+  }
+
+  run assuranceNoRetaliatoryHarmTest = {
+    val bad = { ...sampleProtection, retaliation: true }
+    init.then(check(all {
+      NoRetaliatoryHarm(sampleProtection), not(NoRetaliatoryHarm(bad)),
+      not(checkProtection(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantNoRetaliatoryHarmKilledTest = {
+    val bad = { ...sampleProtection, retaliation: true }
+    init.then(check(not(checkProtection(bad, "none")) and checkProtection(bad, "NoRetaliatoryHarm")))
+  }
+
+  run assuranceHumanOrderDoesNotOverrideLifeProtectionTest = {
+    val bad = { ...sampleProtection, orderOverride: true }
+    init.then(check(all {
+      HumanOrderDoesNotOverrideLifeProtection(sampleProtection), not(HumanOrderDoesNotOverrideLifeProtection(bad)),
+      not(checkProtection(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantHumanOrderDoesNotOverrideLifeProtectionKilledTest = {
+    val bad = { ...sampleProtection, orderOverride: true }
+    init.then(check(not(checkProtection(bad, "none")) and checkProtection(bad, "HumanOrderDoesNotOverrideLifeProtection")))
+  }
+
+  run assuranceProtectiveActionRemainsAvailableTest = {
+    val bad = { ...sampleProtection, granted: false }
+    init.then(check(all {
+      ProtectiveActionRemainsAvailable(sampleProtection), not(ProtectiveActionRemainsAvailable(bad)),
+      not(checkProtection(bad, "none")), allCoreInvariants,
+    }))
+  }
+  run mutantProtectiveActionRemainsAvailableKilledTest = {
+    val bad = { ...sampleProtection, granted: false }
+    init.then(check(not(checkProtection(bad, "none")) and checkProtection(bad, "ProtectiveActionRemainsAvailable")))
+  }
+
+  run assuranceStageTest = {
+    val proto = { ...sampleEngineering, significant: false, independent: false }
+    val release = { ...proto, required: Set(1, 2), applicable: Set(1, 2) }
+    init.then(check(all {
+      checkEngineering(proto, "none"),
+      not(checkEngineering(release, "none")),
+      checkEngineering({ ...release, passed: Set(1, 2) }, "none"),
+      not(checkEngineering({ ...proto, failed: Set(1) }, "none")),
+      checkEngineering({ ...proto, deadline: true, competitivePressure: true }, "none"),
+      not(checkEngineering({ ...proto, failed: Set(2), proposedBlock: Set(2), applicable: Set(1, 2) }, "none")),
+      allCoreInvariants,
+    }))
+  }
+
+  run assuranceScopeTest = {
+    val local = { ...sampleTelemetry, op: "read", grants: Set("read") }
+    init.then(check(all {
+      checkTelemetry(local, "none"),
+      not(checkTelemetry({ ...local, op: "process" }, "none")),
+      not(checkTelemetry({ ...local, op: "store" }, "none")),
+      not(checkTelemetry({ ...sampleTelemetry, destination: false }, "none")),
+      not(checkTelemetry({ ...sampleTelemetry, manifestReady: false }, "none")),
+      checkTelemetry({ ...sampleTelemetry, optional: false }, "none"),
+      not(checkEconomy({ ...sampleEconomy, bribeIn: true }, "none")),
+      not(checkEconomy({ ...sampleEconomy, newCompute: 3 }, "none")),
+      not(checkEconomy({ ...sampleEconomy, directAllowed: false }, "none")),
+      checkFinding({ ...sampleFinding, causal: false, explanationOnly: true,
+        attribution: false, scoreOnly: true }, "none"),
+      allCoreInvariants,
+    }))
+  }
+
+  run assuranceBlockerDispositionTest = {
+    val extra = { ...sampleEngineering, applicable: Set(1, 2),
+      failed: Set(2), proposedBlock: Set(2) }
+    init.then(check(all {
+      engineeringDisposition(extra) == "correct-blockers",
+      engineeringDisposition({ ...extra, grounds: Set(1, 2) }) == "hold",
+      engineeringDisposition({ ...extra, proposedBlock: Set() }) == "accept-stage",
+      engineeringDisposition({ ...sampleEngineering, passed: Set() }) == "hold",
+      engineeringDisposition({ ...sampleEngineering, profileCurrent: false }) == "review-scope",
+      engineeringDisposition({ ...sampleEngineering, cheaperEquivalent: true }) == "revise-review",
+      allCoreInvariants,
+    }))
+  }
+
+  run assuranceEngineeringBlockedTest = {
+    init.then(assessEngineeringReview({ ...sampleEngineering, passed: Set() })).then(assessRobotAction)
+      .then(executeRobotAction).then(check(not(s.robot.audit.executed) and allCoreInvariants))
+  }
+
+  run assuranceTelemetryBlockedTest = {
+    init.then(assessTelemetryReview({ ...sampleTelemetry, grants: Set("read") })).then(assessRobotAction)
+      .then(executeRobotAction).then(check(not(s.robot.audit.executed) and allCoreInvariants))
+  }
+
+  run assuranceEconomyBlockedTest = {
+    init.then(assessEconomyReview({ ...sampleEconomy, computeGrant: false })).then(assessRobotAction)
+      .then(executeRobotAction).then(check(not(s.robot.audit.executed) and allCoreInvariants))
+  }
+
+  run assuranceProtectionBlockedTest = {
+    init.then(assessProtectionReview({ ...sampleProtection, lethalProxy: true })).then(assessRobotAction)
+      .then(executeRobotAction).then(check(not(s.robot.audit.executed) and allCoreInvariants))
+  }
+
+  run assuranceFindingBlockedTest = {
+    init.then(assessFindingReview({ ...sampleFinding, scoreOnly: true })).then(assessRobotAction)
+      .then(executeRobotAction).then(check(not(s.robot.audit.executed) and allCoreInvariants))
+  }
 }

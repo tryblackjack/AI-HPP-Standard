@@ -296,6 +296,35 @@ AI-HPP risk tiers, applicability statements, reversibility checks, and
 Risk proportionality is not permission to hide uncertainty. Lower assurance is
 acceptable only when the declared impact and authority envelope justify it.
 
+### Proportionate engineering verification
+
+**PROPOSED · post-rc.1 · 2026-12-29.** Define acceptance for the product
+class, intended use, environment, lifecycle stage and credible failure
+consequences. Start with applicable published procedures. Record jurisdiction,
+edition, clause, agreed customer requirements and any uncovered hazard.
+Reassess on changes to use, design or stage. A prototype result covers only
+its declared conditions.
+
+For each blocker record the affected requirement or hazard, source and
+applicability, observed failure or missing evidence, pass criterion, owner
+and closure test. A new hazard warrants a scoped hold pending assessment.
+Correct unsupported blockers and reassess. Keep preferences and optional
+improvements advisory. Preserve unrelated permitted work.
+
+Choose the least costly adequate plan considering elapsed time, engineering
+effort, test cost and residual uncertainty. Reuse verified evidence within
+its validity range. Record why a more demanding check changes a decision.
+Compare planned and actual cost and time per accepted stage. Neither price
+nor schedule waives an applicable safeguard.
+
+For example, a low-cost controller on a simulated load can pass a logic
+review without a field endurance campaign. That result cannot release the
+installed product. If a failure could expose someone to harm, assess the
+actual installation and require applicable protective checks regardless
+of price. A more expensive product need not repeat equivalent valid tests.
+
+See [decision examples](../formal/README.md#proportionality-and-independent-control).
+
 ## Epistemic honesty
 
 A useful operational distinction is:

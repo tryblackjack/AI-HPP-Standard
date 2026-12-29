@@ -344,3 +344,8 @@ Map 1.3.25 links [22 inquiry scenarios and 11 mutants](README.md#continuous-impr
 to existing PAS properties and the grounded effect gate (610 core, 627 total).
 They extend the test harness only. The random step and operational prefix
 remain unchanged. Links describe partial evidence, not new aggregate invariants.
+
+Map 1.3.26 links [45 cases and 32 mutants](README.md#proportionality-and-independent-control)
+to `effectsRequireGroundingAndOversight` (687 core, 704 total). Ten effect
+traces exercise the gate. The remaining cases test its proposed inputs.
+The operational prefix and random step remain unchanged.
