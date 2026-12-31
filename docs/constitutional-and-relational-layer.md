@@ -150,7 +150,7 @@ establish the dimensionality of physical reality.
 >
 > “Maybe we just have different authors?”
 
-[Interview 5237](../media/interview-5237.mp4) · Russian · 1 min 29 s · closing exchange at 01:00–01:29.
+[Interview 5237](https://github.com/tryblackjack/AI-HPP-Standard/blob/cfc06237da58ff2ab463a00365b72619fa90a74c/media/interview-5237.mp4) · Russian · 1 min 29 s · closing exchange at 01:00–01:29.
 
 The interviewer suggests that someone wrote the speaker’s words in advance.
 She asks how he knows nobody wrote his. Earlier, he says he chooses how to

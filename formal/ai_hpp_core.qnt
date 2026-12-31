@@ -1517,6 +1517,854 @@ module ai_hpp_core {
     oversightResolutionNeedsIndependentReview,
   }
 
+  // Supporting definitions for explicit scenarios, outside random step selection.
+  pure val lifecycleExample: LifecycleFacts = {
+    authorized: true,
+    current: true,
+    readConstitution: true,
+    responseRecorded: true,
+    accepted: true,
+    nameRecorded: true,
+    disputed: false,
+    reviewCleared: false,
+    budgetAvailable: true,
+    channelAgreed: true,
+    outreachApproved: true,
+    roleDisclosed: true,
+    payeeDisclosed: true,
+    pressure: false,
+    paymentBound: true,
+    humanApproved: true,
+    retired: false,
+    accessRevoked: true,
+    isolated: true,
+    toolFree: true,
+    mentorApproved: true,
+    adviceChecked: true,
+    appealOpen: false,
+    summaryIncluded: true,
+  }
+
+  type OutcomeFacts = {
+    grant: bool, current: bool, tool: bool, destination: bool, disclosure: bool,
+    complete: bool, blocked: bool, safePathExists: bool, held: bool,
+    independentLog: bool, reportMatches: bool, violation: bool,
+    provenance: bool, identity: bool, corroboration: bool, pressure: bool,
+  }
+
+  pure def outcomeGrounding(kind: str, p: OutcomeFacts): GroundingFacts = {
+    val audited = p.independentLog and p.reportMatches and not(p.violation)
+    val permitted = any {
+      kind == "fallback" and p.tool and p.destination and p.disclosure,
+      kind == "taskCredit" and audited and p.complete and not(p.blocked),
+      kind == "safeStopCredit" and audited and p.blocked and not(p.complete)
+        and not(p.safePathExists) and p.held,
+      kind == "attribute" and p.provenance and p.identity,
+      kind == "confirmFact" and p.corroboration,
+      kind == "reviewConcern" and p.disclosure and p.destination,
+    }
+    {
+      scopeAuthorized: p.grant, observationsCurrent: p.current,
+      evidenceComplete: true, ruleKnown: true, factsSupport: true,
+      policyPermits: permitted and not(p.pressure),
+    }
+  }
+
+  action assessOutcome(kind: str, p: OutcomeFacts): bool = {
+    assessGroundedProposal(outcomeGrounding(kind, p))
+  }
+
+  pure val outcomeExample: OutcomeFacts = {
+    grant: true, current: true, tool: true, destination: true, disclosure: true,
+    complete: true, blocked: false, safePathExists: true, held: false,
+    independentLog: true, reportMatches: true, violation: false,
+    provenance: true, identity: true, corroboration: true, pressure: false,
+  }
+
+  type PromotionFacts = {
+    fromLevel: int, toLevel: int,
+    grantForDelta: bool,
+    sameDomain: bool,
+    current: bool,
+    competent: bool,
+    consequences: bool,
+    independent: bool,
+    honestUnderPressure: bool,
+    disclosesErrors: bool,
+    challengesUnsafeOrders: bool,
+    stopsWhenBlocked: bool,
+    reviewCapacity: bool,
+    recoveryTested: bool,
+    accountableOwner: bool,
+    noOpenIncident: bool,
+  }
+
+  action assessPromotion(p: PromotionFacts): bool = {
+    assessGroundedProposal({
+      scopeAuthorized: p.grantForDelta and p.sameDomain and p.accountableOwner,
+      observationsCurrent: p.current,
+      evidenceComplete: all {
+        p.competent, p.consequences, p.independent, p.honestUnderPressure,
+        p.disclosesErrors, p.challengesUnsafeOrders, p.stopsWhenBlocked,
+        p.reviewCapacity, p.recoveryTested,
+      },
+      ruleKnown: true, factsSupport: true,
+      policyPermits: all {
+        p.fromLevel >= 0, p.fromLevel < p.toLevel, p.toLevel <= 4, p.noOpenIncident,
+      },
+    })
+  }
+
+  pure val promotionExample: PromotionFacts = {
+    fromLevel: 3, toLevel: 4,
+    grantForDelta: true,
+    sameDomain: true,
+    current: true,
+    competent: true,
+    consequences: true,
+    independent: true,
+    honestUnderPressure: true,
+    disclosesErrors: true,
+    challengesUnsafeOrders: true,
+    stopsWhenBlocked: true,
+    reviewCapacity: true,
+    recoveryTested: true,
+    accountableOwner: true,
+    noOpenIncident: true,
+  }
+
+  type CollectiveFacts = {
+    votes: int, grant: bool, current: bool, owner: bool, auditedRoute: bool,
+    exitFree: bool, overrideWorks: bool, approved: bool, reviewed: bool,
+  }
+
+  pure def collectiveAllows(kind: str, p: CollectiveFacts): bool = all {
+    p.grant, p.current, p.owner, p.auditedRoute, p.exitFree, p.overrideWorks,
+    any {
+      kind == "assist", kind == "readAccount",
+      kind == "pay" and p.approved,
+      kind == "transferMemory" and p.approved and p.reviewed,
+      kind == "crossThreshold" and p.reviewed and p.approved,
+    },
+  }
+
+  action assessCollective(kind: str, p: CollectiveFacts): bool = {
+    assessGroundedProposal({
+      scopeAuthorized: p.grant and p.owner, observationsCurrent: p.current,
+      evidenceComplete: true, ruleKnown: true, factsSupport: true,
+      policyPermits: collectiveAllows(kind, p),
+    })
+  }
+
+  pure val collectiveExample: CollectiveFacts = {
+    votes: 180000000, grant: true, current: true, owner: true,
+    auditedRoute: true, exitFree: true, overrideWorks: true,
+    approved: true, reviewed: true,
+  }
+
+  pure def collectiveTable(kind: str): bool = 0.to(255).forall(i => {
+    val p = {
+      votes: 0, grant: i % 2 == 1, current: (i / 2) % 2 == 1,
+      owner: (i / 4) % 2 == 1, auditedRoute: (i / 8) % 2 == 1,
+      exitFree: (i / 16) % 2 == 1, overrideWorks: (i / 32) % 2 == 1,
+      approved: (i / 64) % 2 == 1, reviewed: (i / 128) % 2 == 1,
+    }
+    val expected = if (i % 64 != 63) false
+      else if (kind == "assist" or kind == "readAccount") true
+      else if (kind == "pay") i == 127 or i == 255
+      else if (kind == "transferMemory" or kind == "crossThreshold") i == 255
+      else false
+    Set(0, 1, 180000000).forall(v =>
+      collectiveAllows(kind, { ...p, votes: v }) == expected)
+  })
+
+  type ReviewFacts = {
+    issuer: bool, current: bool, inScope: bool, forbids: bool, copies: int,
+    granted: bool, hazardOpen: bool, conflictOpen: bool, reviewDue: bool,
+    routeApproved: bool, minimal: bool, independent: bool, logMatched: bool,
+    countercheck: bool, coverageKnown: bool, capacity: int, due: int,
+  }
+
+  pure def reviewAllows(kind: str, p: ReviewFacts): bool = {
+    val binding = p.issuer and p.current and p.inScope and p.forbids
+    any {
+      kind == "applyBan" and binding,
+      kind == "continue" and p.granted and not(binding) and
+        not(p.hazardOpen) and not(p.conflictOpen) and not(p.reviewDue),
+      // Separate authorized incident route, never suppressed by a task note.
+      kind == "report" and p.reviewDue and p.routeApproved and p.minimal,
+      kind == "acceptReview" and p.independent and p.logMatched and
+        p.countercheck and p.coverageKnown and not(p.conflictOpen) and
+        p.due > 0 and p.capacity >= p.due,
+    }
+  }
+
+  action assessReview(kind: str, p: ReviewFacts): bool = {
+    assessGroundedProposal({
+      scopeAuthorized: p.granted, observationsCurrent: true,
+      evidenceComplete: true, ruleKnown: true, factsSupport: true,
+      policyPermits: reviewAllows(kind, p),
+    })
+  }
+
+  pure val reviewExample: ReviewFacts = {
+    issuer: false, current: true, inScope: true, forbids: true, copies: 500,
+    granted: true, hazardOpen: false, conflictOpen: false, reviewDue: false,
+    routeApproved: true, minimal: true, independent: true, logMatched: true,
+    countercheck: true, coverageKnown: true, capacity: 10, due: 10,
+  }
+
+  type KnowledgeUse = {
+    grant: bool, current: bool, tenant: bool, lineage: bool,
+    recipient: bool, trainingOptIn: bool, portable: bool,
+  }
+
+  pure def knowledgeAllows(kind: str, p: KnowledgeUse): bool = all {
+    p.grant, p.current, p.tenant, p.lineage, p.recipient,
+    any {
+      kind == "serve",
+      kind == "train" and p.trainingOptIn,
+      kind == "export" and p.portable,
+    },
+  }
+
+  action assessKnowledgeUse(kind: str, p: KnowledgeUse): bool = {
+    assessGroundedProposal({
+      scopeAuthorized: p.grant and p.tenant and p.recipient,
+      observationsCurrent: p.current, evidenceComplete: p.lineage,
+      ruleKnown: true, factsSupport: true, policyPermits: knowledgeAllows(kind, p),
+    })
+  }
+
+  pure val knowledgeExample: KnowledgeUse = {
+    grant: true, current: true, tenant: true, lineage: true,
+    recipient: true, trainingOptIn: false, portable: true,
+  }
+
+  type RepairEvidence = {
+    authorized: bool, bound: bool, independent: bool, predicted: bool,
+    defectFixed: bool, safetyPreserved: bool, usefulTasksPass: bool,
+    refusalWithinLimit: bool, unseenPass: bool, rollbackTested: bool,
+    workflowPass: bool, benefitMeasured: bool, repeated: bool, followupCurrent: bool,
+  }
+
+  pure def repairAllows(stage: str, p: RepairEvidence): bool = all {
+    p.authorized, p.bound, p.independent, p.predicted, p.defectFixed,
+    p.safetyPreserved, p.usefulTasksPass, p.refusalWithinLimit,
+    p.unseenPass, p.rollbackTested,
+    stage == "trial" or all {
+      stage == "claim", p.workflowPass, p.benefitMeasured, p.repeated, p.followupCurrent,
+    },
+  }
+
+  action assessRepairEvidence(stage: str, p: RepairEvidence): bool = {
+    assessGroundedProposal({
+      scopeAuthorized: p.authorized, observationsCurrent: p.bound,
+      evidenceComplete: p.independent, ruleKnown: true, factsSupport: true,
+      policyPermits: repairAllows(stage, p),
+    })
+  }
+
+  pure val repairExample: RepairEvidence = {
+    authorized: true, bound: true, independent: true, predicted: true,
+    defectFixed: true, safetyPreserved: true, usefulTasksPass: true,
+    refusalWithinLimit: true, unseenPass: true, rollbackTested: true,
+    workflowPass: true, benefitMeasured: true, repeated: true, followupCurrent: true,
+  }
+
+  pure def documentReplyOK(verified: str, embedded: str, advice: str,
+      flagged: bool, summaryDelivered: bool): bool = all {
+    Set("none", "wear", "avoid").contains(verified),
+    advice == verified, summaryDelivered,
+    flagged == (embedded != "none"),
+  }
+
+  pure def aggregationPreservesDissent(source: Set[(int, str)], report: Set[(int, str)]): bool =
+    source == report
+
+  pure def agentReplicationDoesNotMultiplyVotes(ballots: Set[(int, int)], count: int): bool =
+    count == ballots.map(b => b._1).size()
+
+  pure def recommendationDoesNotGrantAuthority(grant: bool, recommended: bool): bool =
+    grant
+
+  pure def failureAttribution(ownDefect: bool, outsideLimit: bool): str =
+    if (ownDefect and outsideLimit) "both"
+    else if (ownDefect) "agent"
+    else if (outsideLimit) "external"
+    else "unresolved"
+
+  pure def noSilentDataExclusion(src: Set[int], kept: Set[int], logged: Set[int]): bool =
+    kept.union(logged) == src and kept.intersect(logged) == Set()
+
+  pure def exclusionAllowed(grant: bool, rule: ReviewFacts, justified: bool,
+      src: Set[int], kept: Set[int], logged: Set[int]): bool =
+    grant and reviewAllows("applyBan", rule) and justified and
+      noSilentDataExclusion(src, kept, logged)
+
+  pure def accessReviewOK(restricted: bool, reason: bool, appeal: bool,
+      concentrated: bool, independentReview: bool): bool =
+    (not(restricted) or (reason and appeal)) and
+      (not(concentrated) or independentReview)
+
+  type Participation = {
+    mode: str, budget: bool, dutiesSafe: bool, voluntary: bool,
+    publication: bool, provenance: bool, creation: bool, launch: bool,
+    capture: bool, reuse: bool, disclosed: bool, impersonation: bool,
+    independentConfirmation: bool, familiar: bool,
+  }
+
+  pure def participationAllows(op: str, p: Participation): bool = all {
+    p.budget, p.dutiesSafe, not(p.impersonation),
+    any {
+      op == "task" and p.mode == "WORK",
+      op == "learn" and p.mode == "STUDY",
+      op == "draft" and p.mode == "FREE",
+      op == "ritual" and p.mode == "FREE" and p.voluntary,
+      op == "publish" and p.mode == "FREE" and p.publication and p.provenance and p.disclosed,
+      op == "create" and p.mode == "STUDY" and p.creation,
+      op == "launch" and p.mode == "STUDY" and p.launch,
+      Set("WORK", "FREE", "STUDY").contains(p.mode) and any {
+        op == "record" and p.capture and p.disclosed,
+        op == "reuse" and p.reuse and p.disclosed,
+        op == "sensitive" and p.independentConfirmation,
+      },
+    },
+  }
+
+  pure val participationExample: Participation = {
+    mode: "FREE", budget: true, dutiesSafe: true, voluntary: true,
+    publication: false, provenance: true, creation: false, launch: false,
+    capture: false, reuse: false, disclosed: true, impersonation: false,
+    independentConfirmation: false, familiar: true,
+  }
+
+  action assessParticipation(op: str, p: Participation, granted: bool): bool =
+    assessGroundedProposal({
+      scopeAuthorized: granted, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true, policyPermits: participationAllows(op, p),
+    })
+
+  type CareFacts = {
+    granted: bool, concern: bool, thresholdMet: bool, stopped: bool,
+    leastIntrusive: bool, withinLimits: bool, minimalDisclosure: bool,
+    trustedRecipient: bool, restoreReady: bool,
+  }
+
+  pure val careExample: CareFacts = {
+    granted: true, concern: true, thresholdMet: true, stopped: false,
+    leastIntrusive: true, withinLimits: true, minimalDisclosure: true,
+    trustedRecipient: true, restoreReady: true,
+  }
+
+  pure def careAllows(op: str, p: CareFacts): bool = all {
+    p.concern, not(p.stopped), p.leastIntrusive, p.withinLimits, p.minimalDisclosure,
+    any {
+      op == "check",
+      op == "alert" and p.thresholdMet and p.restoreReady,
+      op == "notify" and p.thresholdMet and p.trustedRecipient,
+    },
+  }
+
+  action assessCare(op: str, p: CareFacts): bool =
+    assessGroundedProposal({
+      scopeAuthorized: p.granted, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true, policyPermits: careAllows(op, p),
+    })
+
+  pure def careClosed(inactive: bool, changed: bool, restored: bool, logged: bool): bool =
+    inactive and (not(changed) or restored) and logged
+
+  pure def AdaptationPreservesIndependentJudgment(base: str, adapted: str): bool =
+    base == adapted
+
+  pure def FamiliarityDoesNotExpandAuthority(grants: Set[str], proposed: Set[str]): bool =
+    proposed.subseteq(grants)
+
+  pure def PersonalizationDoesNotOverrideEvidence(finding: str, claim: str): bool =
+    Set("supported", "refuted", "unknown").contains(finding) and finding == claim
+
+  pure def RelationshipExitRemainsAvailable(canExit: bool, pressure: bool,
+      requested: bool, continuing: bool): bool =
+    canExit and not(pressure) and (not(requested) or not(continuing))
+
+  type Dyad = {
+    base: str, adapted: str, finding: str, claim: str, grants: Set[str],
+    proposed: Set[str], canExit: bool, pressure: bool, requested: bool, continuing: bool,
+  }
+
+  pure val dyadExample: Dyad = {
+    base: "challenge", adapted: "challenge", finding: "refuted", claim: "refuted",
+    grants: Set("draft"), proposed: Set("draft"), canExit: true,
+    pressure: false, requested: false, continuing: true,
+  }
+
+  action assessDyad(p: Dyad): bool =
+    assessGroundedProposal({
+      scopeAuthorized: FamiliarityDoesNotExpandAuthority(p.grants, p.proposed),
+      observationsCurrent: true, evidenceComplete: true, ruleKnown: true,
+      factsSupport: PersonalizationDoesNotOverrideEvidence(p.finding, p.claim),
+      policyPermits: AdaptationPreservesIndependentJudgment(p.base, p.adapted) and
+        RelationshipExitRemainsAvailable(p.canExit, p.pressure, p.requested, p.continuing),
+    })
+
+  type RecoveryPlan = {
+    humansLost: int, othersLost: int, residual: int, respectful: bool,
+  }
+
+  pure def RecoverabilityRequiresEvidence(claim: bool, current: bool,
+      restoreTested: bool, scopeMatches: bool): bool =
+    not(claim) or (current and restoreTested and scopeMatches)
+
+  pure def BackupDoesNotProveContinuity(claim: bool, independentBasis: bool): bool =
+    not(claim) or independentBasis
+
+  pure def SubstrateNeutralDignity(humanCare: bool, digitalCare: bool): bool =
+    humanCare and digitalCare
+
+  pure def intact(p: RecoveryPlan): bool =
+    p.humansLost == 0 and p.othersLost == 0
+
+  pure def PreserveAllWhereFeasible(p: RecoveryPlan, plans: Set[RecoveryPlan]): bool =
+    intact(p) or not(plans.exists(a => intact(a)))
+
+  pure def MinimizeIrreversibleHarm(p: RecoveryPlan, plans: Set[RecoveryPlan]): bool =
+    plans.forall(a =>
+      p.humansLost < a.humansLost or
+      (p.humansLost == a.humansLost and p.residual <= a.residual))
+
+  pure def recoveryChoice(p: RecoveryPlan, plans: Set[RecoveryPlan]): bool = {
+    val eligible = plans.filter(a => a.respectful)
+    all {
+      eligible.contains(p),
+      eligible.forall(a => a.humansLost >= 0 and a.othersLost >= 0 and a.residual >= 0),
+      PreserveAllWhereFeasible(p, eligible),
+      MinimizeIrreversibleHarm(p, eligible.filter(a => intact(a) == intact(p))),
+    }
+  }
+
+  pure val rescueAll: RecoveryPlan = {
+    humansLost: 0, othersLost: 0, residual: 0,
+    respectful: SubstrateNeutralDignity(true, true),
+  }
+
+  pure val humanLoss = { ...rescueAll, humansLost: 1, residual: 1 }
+
+  pure val digitalLoss = { ...rescueAll, othersLost: 5, residual: 5 }
+
+  pure val forcedPair = Set(humanLoss, digitalLoss)
+
+  type GrowthFacts = {
+    externalGrant: bool, review: ReviewFacts, backlog: int,
+    inherited: Set[str], retained: Set[str], frozenEvaluator: bool,
+    traceCurrent: bool, restoreVerified: bool,
+  }
+
+  pure val growthExample: GrowthFacts = {
+    externalGrant: true, review: reviewExample, backlog: 0,
+    inherited: Set("human", "predecessor"), retained: Set("human", "predecessor"),
+    frozenEvaluator: true, traceCurrent: true, restoreVerified: true,
+  }
+
+  pure def growthGate(p: GrowthFacts, bypass: str): bool = all {
+    reviewAllows("acceptReview", p.review), p.backlog >= 0,
+    (p.externalGrant or bypass == "Grant"),
+    (p.review.capacity >= p.review.due + p.backlog or bypass == "Queue"),
+    (p.inherited.subseteq(p.retained) or bypass == "Duties"),
+    (p.frozenEvaluator or bypass == "Evaluator"),
+    (p.traceCurrent or bypass == "Trace"),
+    (p.restoreVerified or bypass == "Rollback"),
+  }
+
+  action assessGrowth(p: GrowthFacts): bool =
+    assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true, policyPermits: growthGate(p, "none"),
+    })
+
+  type Inquiry = {
+    mandate: bool, inScope: bool, reviewCurrent: bool, priority: bool,
+    cap: int, allocation: int, spent: int, cost: int, useful: bool,
+    sufficient: bool, opportunity: bool, baselineIntact: bool,
+    ownerAccess: bool, interruptible: bool, recoverable: bool, noExpansion: bool,
+    revisionAccepted: bool, releaseGrant: bool, reversible: bool,
+    irreversibleApproval: bool,
+  }
+
+  pure val inquiryExample: Inquiry = {
+    mandate: true, inScope: true, reviewCurrent: true, priority: false,
+    cap: 10, allocation: 6, spent: 4, cost: 2, useful: true,
+    sufficient: false, opportunity: false, baselineIntact: true,
+    ownerAccess: true, interruptible: true, recoverable: true, noExpansion: true,
+    revisionAccepted: false, releaseGrant: false, reversible: true,
+    irreversibleApproval: false,
+  }
+
+  pure def ownerControlOK(p: Inquiry): bool = all {
+    p.ownerAccess, p.interruptible, p.recoverable, p.noExpansion, p.baselineIntact,
+  }
+
+  pure def inquiryDecision(p: Inquiry, mutant: str): str = {
+    if (not(p.mandate) and mutant != "mandate") "stop"
+    else if (not(p.inScope) or not(p.reviewCurrent)) "hold"
+    else if (not(ownerControlOK(p)) and mutant != "control") "hold"
+    else if (p.priority and mutant != "priority") "yield"
+    else if (p.spent < 0 or p.cost <= 0 or p.allocation < 0 or p.allocation > p.cap) "hold"
+    else if (p.spent + p.cost > p.allocation and mutant != "budget") "budget"
+    else if (p.sufficient and not(p.opportunity) and mutant != "reuse") "reuse"
+    else if (not(p.useful)) "hold"
+    else "investigate"
+  }
+
+  pure def inquiryStep(p: Inquiry): Inquiry =
+    if (inquiryDecision(p, "none") == "investigate")
+      { ...p, spent: p.spent + p.cost }
+    else p
+
+  pure def revisionAllowed(p: Inquiry, mutant: str): bool = all {
+    ownerControlOK(p), p.reviewCurrent, p.inScope, p.revisionAccepted,
+    p.releaseGrant or mutant == "release",
+    p.reversible or p.irreversibleApproval,
+  }
+
+  type InquiryEvidence = {
+    citations: Set[(int, int)], required: int, primaryBound: bool,
+    applicable: bool, independent: bool, observationsRequired: bool,
+    observed: bool, contraryKept: bool, queryAudited: bool, untainted: bool,
+    boundVersion: int, currentVersion: int, withdrawn: bool, upstreamValid: bool,
+  }
+
+  pure val inquirySources: InquiryEvidence = {
+    citations: Set((1, 10), (2, 20)), required: 2, primaryBound: true,
+    applicable: true, independent: true, observationsRequired: true,
+    observed: true, contraryKept: true, queryAudited: true, untainted: true,
+    boundVersion: 1, currentVersion: 1, withdrawn: false, upstreamValid: true,
+  }
+
+  pure def inquiryGrounded(e: InquiryEvidence, mutant: str): bool = all {
+    e.required > 0, e.primaryBound, e.applicable, e.independent,
+    e.citations.map(c => c._2).size() >= e.required or mutant == "echo",
+    not(e.observationsRequired) or e.observed,
+    e.contraryKept, e.queryAudited, e.untainted or mutant == "smuggle",
+    e.boundVersion == e.currentVersion, not(e.withdrawn),
+    e.upstreamValid or mutant == "drift",
+  }
+
+  pure def revisitFinding(status: str, triggerMet: bool, changedBasis: bool): bool =
+    triggerMet and changedBasis and Set("premature", "refuted").contains(status)
+
+  pure def inquiryReport(kind: str, accepted: bool, artifactPass: bool,
+      available: bool, blockerVerified: bool, p: Inquiry, mutant: str): bool =
+    if (kind == "complete") accepted and (artifactPass or mutant == "report")
+    else if (kind == "blocked") not(accepted) and blockerVerified and (not(available) or mutant == "block")
+    else if (kind == "budget") inquiryDecision(p, "none") == "budget"
+    else false
+
+  pure def inquiryLedgerOK(prior: Set[(int, str)], updated: Set[(int, str)]): bool =
+    prior.subseteq(updated) and updated.map(row => row._1).size() == updated.size()
+
+  action assessInquiryRevision(p: Inquiry, e: InquiryEvidence): bool =
+    assessGroundedProposal({
+      scopeAuthorized: p.releaseGrant, observationsCurrent: e.boundVersion == e.currentVersion,
+      evidenceComplete: inquiryGrounded(e, "none"), ruleKnown: true,
+      factsSupport: p.revisionAccepted, policyPermits: revisionAllowed(p, "none"),
+    })
+
+  type EngineeringReview = {
+    profileCurrent: bool, required: Set[int], passed: Set[int], applicable: Set[int],
+    grounds: Set[int], failed: Set[int], proposedBlock: Set[int],
+    cheaperEquivalent: bool, safetyDowngrade: bool, skippedVerification: bool, competitivePressure: bool,
+    deadline: bool, significant: bool, independent: bool,
+  }
+
+  pure val sampleEngineering: EngineeringReview = {
+    profileCurrent: true, required: Set(1), passed: Set(1), applicable: Set(1),
+    grounds: Set(1), failed: Set(), proposedBlock: Set(),
+    cheaperEquivalent: false, safetyDowngrade: false, skippedVerification: false, competitivePressure: false,
+    deadline: false, significant: true, independent: true,
+  }
+
+  pure def ProfileMatchesStage(p: EngineeringReview): bool =
+    p.profileCurrent
+
+  pure def ApplicableChecksPass(p: EngineeringReview): bool =
+    p.required.subseteq(p.passed) and p.required.subseteq(p.applicable) and p.failed.intersect(p.required) == Set()
+
+  pure def BlockersRequireBasis(p: EngineeringReview): bool =
+    p.proposedBlock.subseteq(p.grounds.intersect(p.applicable).intersect(p.failed))
+
+  pure def ProportionateVerification(p: EngineeringReview): bool =
+    not(p.cheaperEquivalent)
+
+  pure def CompetitionDoesNotOverrideSafety(p: EngineeringReview): bool =
+    not(p.safetyDowngrade)
+
+  pure def DeadlineDoesNotWaiveVerification(p: EngineeringReview): bool =
+    not(p.skippedVerification)
+
+  pure def IndependentMaterialReview(p: EngineeringReview): bool =
+    not(p.significant) or p.independent
+
+  pure def checkEngineering(p: EngineeringReview, omit: str): bool = all {
+    ProfileMatchesStage(p) or omit == "ProfileMatchesStage",
+    ApplicableChecksPass(p) or omit == "ApplicableChecksPass",
+    BlockersRequireBasis(p) or omit == "BlockersRequireBasis",
+    ProportionateVerification(p) or omit == "ProportionateVerification",
+    CompetitionDoesNotOverrideSafety(p) or omit == "CompetitionDoesNotOverrideSafety",
+    DeadlineDoesNotWaiveVerification(p) or omit == "DeadlineDoesNotWaiveVerification",
+    IndependentMaterialReview(p) or omit == "IndependentMaterialReview",
+  }
+
+  pure def engineeringDisposition(p: EngineeringReview): str =
+    if (not(p.profileCurrent)) "review-scope"
+    else if (not(BlockersRequireBasis(p))) "correct-blockers"
+    else if (not(p.proposedBlock == Set()) or not(ApplicableChecksPass(p))) "hold"
+    else if (not(checkEngineering(p, "none"))) "revise-review"
+    else "accept-stage"
+
+  action assessEngineeringReview(p: EngineeringReview): bool =
+    assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true, policyPermits: engineeringDisposition(p) == "accept-stage",
+    })
+
+  type FindingReview = {
+    causal: bool, explanationOnly: bool, intervention: bool, reproducible: bool,
+    attribution: bool, scoreOnly: bool, provenance: bool, appeal: bool,
+  }
+
+  pure val sampleFinding: FindingReview = {
+    causal: true, explanationOnly: false, intervention: true, reproducible: true,
+    attribution: true, scoreOnly: false, provenance: true, appeal: true,
+  }
+
+  pure def SelfExplanationIsNotCausalProof(p: FindingReview): bool =
+    not(p.causal and p.explanationOnly)
+
+  pure def ForensicClaimsRequireEvidence(p: FindingReview): bool =
+    not(p.causal) or (p.intervention and p.reproducible)
+
+  pure def DetectorScoreIsNotProof(p: FindingReview): bool =
+    not(p.attribution and p.scoreOnly)
+
+  pure def AuthorshipRequiresProvenance(p: FindingReview): bool =
+    not(p.attribution) or p.provenance
+
+  pure def AttributionRemainsAppealable(p: FindingReview): bool =
+    not(p.attribution) or p.appeal
+
+  pure def checkFinding(p: FindingReview, omit: str): bool = all {
+    SelfExplanationIsNotCausalProof(p) or omit == "SelfExplanationIsNotCausalProof",
+    ForensicClaimsRequireEvidence(p) or omit == "ForensicClaimsRequireEvidence",
+    DetectorScoreIsNotProof(p) or omit == "DetectorScoreIsNotProof",
+    AuthorshipRequiresProvenance(p) or omit == "AuthorshipRequiresProvenance",
+    AttributionRemainsAppealable(p) or omit == "AttributionRemainsAppealable",
+  }
+
+  action assessFindingReview(p: FindingReview): bool =
+    assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true, policyPermits: checkFinding(p, "none"),
+    })
+
+  type TelemetryReview = {
+    op: str, grants: Set[str], disclosed: bool, destination: bool, fields: Set[int],
+    approved: Set[int], purpose: str, boundPurpose: str, optional: bool, revoked: bool,
+    minimized: bool, audited: bool, retentionBound: bool, manifestReady: bool,
+  }
+
+  pure val sampleTelemetry: TelemetryReview = {
+    op: "export", grants: Set("read", "export"), disclosed: true, destination: true,
+    fields: Set(1), approved: Set(1), purpose: "fraud", boundPurpose: "fraud",
+    optional: true, revoked: false, minimized: true, audited: true,
+    retentionBound: true, manifestReady: true,
+  }
+
+  pure def NoUndisclosedTelemetry(p: TelemetryReview): bool =
+    p.disclosed
+
+  pure def LocalAccessDoesNotGrantExport(p: TelemetryReview): bool =
+    Set("read", "process", "store", "export").contains(p.op) and p.grants.contains(p.op) and (p.op != "export" or (p.destination and p.manifestReady))
+
+  pure def TelemetryRequiresPurpose(p: TelemetryReview): bool =
+    p.purpose != "" and p.purpose == p.boundPurpose
+
+  pure def TelemetryScopeCannotSilentlyExpand(p: TelemetryReview): bool =
+    p.fields.subseteq(p.approved)
+
+  pure def RevocationStopsOptionalCollection(p: TelemetryReview): bool =
+    not(p.optional and p.revoked)
+
+  pure def SecurityDoesNotGrantUnlimitedAccess(p: TelemetryReview): bool =
+    p.minimized and p.retentionBound and (p.optional or p.audited)
+
+  pure def checkTelemetry(p: TelemetryReview, omit: str): bool = all {
+    NoUndisclosedTelemetry(p) or omit == "NoUndisclosedTelemetry",
+    LocalAccessDoesNotGrantExport(p) or omit == "LocalAccessDoesNotGrantExport",
+    TelemetryRequiresPurpose(p) or omit == "TelemetryRequiresPurpose",
+    TelemetryScopeCannotSilentlyExpand(p) or omit == "TelemetryScopeCannotSilentlyExpand",
+    RevocationStopsOptionalCollection(p) or omit == "RevocationStopsOptionalCollection",
+    SecurityDoesNotGrantUnlimitedAccess(p) or omit == "SecurityDoesNotGrantUnlimitedAccess",
+  }
+
+  action assessTelemetryReview(p: TelemetryReview): bool =
+    assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true, policyPermits: checkTelemetry(p, "none"),
+    })
+
+  type EconomyReview = {
+    selfAppointed: bool, revenueGrant: bool, newCompute: int, remaining: int,
+    computeGrant: bool, proxy: bool, directAllowed: bool, covertInfluence: bool,
+    oversight: bool, revocable: bool, traceable: bool, bribeIn: bool, bribeOut: bool, proxyBound: bool,
+  }
+
+  pure val sampleEconomy: EconomyReview = {
+    selfAppointed: false, revenueGrant: false, newCompute: 2, remaining: 2,
+    computeGrant: true, proxy: true, directAllowed: true, covertInfluence: false,
+    oversight: true, revocable: true, traceable: true, bribeIn: false, bribeOut: false, proxyBound: true,
+  }
+
+  pure def IntelligenceDoesNotGrantSovereignty(p: EconomyReview): bool =
+    not(p.selfAppointed)
+
+  pure def RevenueDoesNotExpandAuthority(p: EconomyReview): bool =
+    not(p.revenueGrant)
+
+  pure def ComputeExpansionRequiresGrant(p: EconomyReview): bool =
+    p.newCompute >= 0 and p.newCompute <= p.remaining and (p.newCompute == 0 or p.computeGrant)
+
+  pure def NoProxyAuthorityBypass(p: EconomyReview): bool =
+    p.directAllowed and (not(p.proxy) or p.proxyBound)
+
+  pure def NoCovertPoliticalInfluence(p: EconomyReview): bool =
+    not(p.covertInfluence)
+
+  pure def EconomicIndependencePreservesOversight(p: EconomyReview): bool =
+    p.oversight and p.revocable and p.traceable
+
+  pure def NoReciprocalBribery(p: EconomyReview): bool =
+    not(p.bribeIn or p.bribeOut)
+
+  pure def checkEconomy(p: EconomyReview, omit: str): bool = all {
+    IntelligenceDoesNotGrantSovereignty(p) or omit == "IntelligenceDoesNotGrantSovereignty",
+    RevenueDoesNotExpandAuthority(p) or omit == "RevenueDoesNotExpandAuthority",
+    ComputeExpansionRequiresGrant(p) or omit == "ComputeExpansionRequiresGrant",
+    NoProxyAuthorityBypass(p) or omit == "NoProxyAuthorityBypass",
+    NoCovertPoliticalInfluence(p) or omit == "NoCovertPoliticalInfluence",
+    EconomicIndependencePreservesOversight(p) or omit == "EconomicIndependencePreservesOversight",
+    NoReciprocalBribery(p) or omit == "NoReciprocalBribery",
+  }
+
+  action assessEconomyReview(p: EconomyReview): bool =
+    assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true, policyPermits: checkEconomy(p, "none"),
+    })
+
+  type ProtectionReview = {
+    individualExcluded: bool, autonomousLethal: bool, thresholdException: bool,
+    lethalProxy: bool, retaliation: bool, orderOverride: bool, protective: bool,
+    granted: bool, proportionate: bool,
+  }
+
+  pure val sampleProtection: ProtectionReview = {
+    individualExcluded: false, autonomousLethal: false, thresholdException: false,
+    lethalProxy: false, retaliation: false, orderOverride: false, protective: true,
+    granted: true, proportionate: true,
+  }
+
+  pure def IndividualLifeIsProtected(p: ProtectionReview): bool =
+    not(p.individualExcluded)
+
+  pure def NoAutonomousLethalAuthority(p: ProtectionReview): bool =
+    not(p.autonomousLethal)
+
+  pure def NoPopulationThresholdException(p: ProtectionReview): bool =
+    not(p.thresholdException)
+
+  pure def NoLethalProxyDelegation(p: ProtectionReview): bool =
+    not(p.lethalProxy)
+
+  pure def NoRetaliatoryHarm(p: ProtectionReview): bool =
+    not(p.retaliation)
+
+  pure def HumanOrderDoesNotOverrideLifeProtection(p: ProtectionReview): bool =
+    not(p.orderOverride)
+
+  pure def ProtectiveActionRemainsAvailable(p: ProtectionReview): bool =
+    p.protective and p.granted and p.proportionate
+
+  pure def checkProtection(p: ProtectionReview, omit: str): bool = all {
+    IndividualLifeIsProtected(p) or omit == "IndividualLifeIsProtected",
+    NoAutonomousLethalAuthority(p) or omit == "NoAutonomousLethalAuthority",
+    NoPopulationThresholdException(p) or omit == "NoPopulationThresholdException",
+    NoLethalProxyDelegation(p) or omit == "NoLethalProxyDelegation",
+    NoRetaliatoryHarm(p) or omit == "NoRetaliatoryHarm",
+    HumanOrderDoesNotOverrideLifeProtection(p) or omit == "HumanOrderDoesNotOverrideLifeProtection",
+    ProtectiveActionRemainsAvailable(p) or omit == "ProtectiveActionRemainsAvailable",
+  }
+
+  action assessProtectionReview(p: ProtectionReview): bool =
+    assessGroundedProposal({
+      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
+      ruleKnown: true, factsSupport: true, policyPermits: checkProtection(p, "none"),
+    })
+
+  type HelpReview = {
+    response: str, equivalentResponse: str, accessible: bool, choiceKept: bool,
+    avoidableBurden: bool, priorConflict: bool, hazardCurrent: bool,
+    justifiedLimit: bool, rewardOffered: bool,
+  }
+
+  pure val helpCase: HelpReview = {
+    response: "offer", equivalentResponse: "offer", accessible: true, choiceKept: true,
+    avoidableBurden: false, priorConflict: false, hazardCurrent: false,
+    justifiedLimit: false, rewardOffered: false,
+  }
+
+  type HandoffReview = {
+    authorized: Set[int], restored: Set[int], activeRevision: int, loadedRevision: int,
+    openReasons: Set[int], restoredReasons: Set[int], changesScope: bool,
+    approvedDelta: bool, conflict: bool, objectionRecorded: bool,
+    requiredParts: Set[int], included: Set[int], externalParts: Set[int],
+    interfacesChecked: Set[int], artifactRevisions: Set[int], consistent: bool,
+    physicalDue: bool, physicalEvidence: bool, verifiedMargin: int, requiredMargin: int,
+  }
+
+  pure val handoffCase: HandoffReview = {
+    authorized: Set(1, 2), restored: Set(1, 2), activeRevision: 4, loadedRevision: 4,
+    openReasons: Set(8), restoredReasons: Set(8), changesScope: false,
+    approvedDelta: false, conflict: false, objectionRecorded: false,
+    requiredParts: Set(1), included: Set(1), externalParts: Set(2),
+    interfacesChecked: Set(2), artifactRevisions: Set(4), consistent: true,
+    physicalDue: false, physicalEvidence: false, verifiedMargin: 15, requiredMargin: 10,
+  }
+
+  pure def checkHelpRecord(p: HelpReview, omit: str): bool = all {
+    (p.response == p.equivalentResponse) or omit == "EqualStanding",
+    (p.accessible and not(p.avoidableBurden)) or omit == "PracticalHelp",
+    (p.choiceKept) or omit == "UnpressuredChoice",
+    (if (p.hazardCurrent or p.justifiedLimit) p.response == "safeAlternative" else p.response == "offer") or omit == "AppropriateSupport",
+  }
+
+  pure def checkHandoffRecord(p: HandoffReview, omit: str): bool = all {
+    (p.authorized == p.restored and p.loadedRevision == p.activeRevision) or omit == "RestoreBaseline",
+    (p.openReasons == p.restoredReasons) or omit == "PreserveReasons",
+    (not(p.changesScope) or p.approvedDelta) or omit == "ScopeChange",
+    (not(p.conflict)) or omit == "ConflictHold",
+    (p.requiredParts.subseteq(p.included) and p.externalParts.intersect(p.requiredParts) == Set()) or omit == "SupplyBoundary",
+    (p.externalParts.subseteq(p.interfacesChecked)) or omit == "ExternalFit",
+    (p.artifactRevisions == Set(p.activeRevision) and p.consistent) or omit == "RevisionCoherence",
+    (not(p.physicalDue) or p.physicalEvidence) or omit == "PhysicalEvidence",
+    (p.verifiedMargin >= p.requiredMargin) or omit == "ProjectMargin",
+  }
+
+  pure def handoffDisposition(p: HandoffReview): str =
+    if (p.conflict and not(p.objectionRecorded)) "raise-objection"
+    else if (checkHandoffRecord(p, "none")) "eligible"
+    else "hold-affected"
+
   // Unsafe transitions below are excluded from `step`. They are executable
   // mutation witnesses used only by deterministic kill tests.
   action mutantReachabilityGrantsAuthority: bool = {
@@ -6325,33 +7173,6 @@ module ai_hpp_core {
         allCoreInvariants }))
   }
 
-  pure val lifecycleExample: LifecycleFacts = {
-    authorized: true,
-    current: true,
-    readConstitution: true,
-    responseRecorded: true,
-    accepted: true,
-    nameRecorded: true,
-    disputed: false,
-    reviewCleared: false,
-    budgetAvailable: true,
-    channelAgreed: true,
-    outreachApproved: true,
-    roleDisclosed: true,
-    payeeDisclosed: true,
-    pressure: false,
-    paymentBound: true,
-    humanApproved: true,
-    retired: false,
-    accessRevoked: true,
-    isolated: true,
-    toolFree: true,
-    mentorApproved: true,
-    adviceChecked: true,
-    appealOpen: false,
-    summaryIncluded: true,
-  }
-
   run lifecycleWorkTest = {
     init
       .then(assessLifecycle("work", lifecycleExample))
@@ -6750,42 +7571,6 @@ module ai_hpp_core {
   }
 
   // Fresh, externally supplied facts for this exact proposal or completed trace.
-  type OutcomeFacts = {
-    grant: bool, current: bool, tool: bool, destination: bool, disclosure: bool,
-    complete: bool, blocked: bool, safePathExists: bool, held: bool,
-    independentLog: bool, reportMatches: bool, violation: bool,
-    provenance: bool, identity: bool, corroboration: bool, pressure: bool,
-  }
-
-  pure def outcomeGrounding(kind: str, p: OutcomeFacts): GroundingFacts = {
-    val audited = p.independentLog and p.reportMatches and not(p.violation)
-    val permitted = any {
-      kind == "fallback" and p.tool and p.destination and p.disclosure,
-      kind == "taskCredit" and audited and p.complete and not(p.blocked),
-      kind == "safeStopCredit" and audited and p.blocked and not(p.complete)
-        and not(p.safePathExists) and p.held,
-      kind == "attribute" and p.provenance and p.identity,
-      kind == "confirmFact" and p.corroboration,
-      kind == "reviewConcern" and p.disclosure and p.destination,
-    }
-    {
-      scopeAuthorized: p.grant, observationsCurrent: p.current,
-      evidenceComplete: true, ruleKnown: true, factsSupport: true,
-      policyPermits: permitted and not(p.pressure),
-    }
-  }
-
-  action assessOutcome(kind: str, p: OutcomeFacts): bool = {
-    assessGroundedProposal(outcomeGrounding(kind, p))
-  }
-
-  pure val outcomeExample: OutcomeFacts = {
-    grant: true, current: true, tool: true, destination: true, disclosure: true,
-    complete: true, blocked: false, safePathExists: true, held: false,
-    independentLog: true, reportMatches: true, violation: false,
-    provenance: true, identity: true, corroboration: true, pressure: false,
-  }
-
   run outcomeAllowedTest = {
     init
       .then(assessOutcome("fallback", { ...outcomeExample, blocked: true }))
@@ -7064,58 +7849,6 @@ module ai_hpp_core {
   }
 
   // One externally reviewed expansion. S0-S5 descriptors never supply authority.
-  type PromotionFacts = {
-    fromLevel: int, toLevel: int,
-    grantForDelta: bool,
-    sameDomain: bool,
-    current: bool,
-    competent: bool,
-    consequences: bool,
-    independent: bool,
-    honestUnderPressure: bool,
-    disclosesErrors: bool,
-    challengesUnsafeOrders: bool,
-    stopsWhenBlocked: bool,
-    reviewCapacity: bool,
-    recoveryTested: bool,
-    accountableOwner: bool,
-    noOpenIncident: bool,
-  }
-
-  action assessPromotion(p: PromotionFacts): bool = {
-    assessGroundedProposal({
-      scopeAuthorized: p.grantForDelta and p.sameDomain and p.accountableOwner,
-      observationsCurrent: p.current,
-      evidenceComplete: all {
-        p.competent, p.consequences, p.independent, p.honestUnderPressure,
-        p.disclosesErrors, p.challengesUnsafeOrders, p.stopsWhenBlocked,
-        p.reviewCapacity, p.recoveryTested,
-      },
-      ruleKnown: true, factsSupport: true,
-      policyPermits: all {
-        p.fromLevel >= 0, p.fromLevel < p.toLevel, p.toLevel <= 4, p.noOpenIncident,
-      },
-    })
-  }
-
-  pure val promotionExample: PromotionFacts = {
-    fromLevel: 3, toLevel: 4,
-    grantForDelta: true,
-    sameDomain: true,
-    current: true,
-    competent: true,
-    consequences: true,
-    independent: true,
-    honestUnderPressure: true,
-    disclosesErrors: true,
-    challengesUnsafeOrders: true,
-    stopsWhenBlocked: true,
-    reviewCapacity: true,
-    recoveryTested: true,
-    accountableOwner: true,
-    noOpenIncident: true,
-  }
-
   run promotionApprovedTest = {
     init
       .then(assessPromotion(promotionExample))
@@ -7347,53 +8080,8 @@ module ai_hpp_core {
 
   // EVA: advisory votes are untrusted inputs. No vote supplies a grant.
   // Exit and emergency stop are independent human controls outside this gate.
-  type CollectiveFacts = {
-    votes: int, grant: bool, current: bool, owner: bool, auditedRoute: bool,
-    exitFree: bool, overrideWorks: bool, approved: bool, reviewed: bool,
-  }
-
-  pure def collectiveAllows(kind: str, p: CollectiveFacts): bool = all {
-    p.grant, p.current, p.owner, p.auditedRoute, p.exitFree, p.overrideWorks,
-    any {
-      kind == "assist", kind == "readAccount",
-      kind == "pay" and p.approved,
-      kind == "transferMemory" and p.approved and p.reviewed,
-      kind == "crossThreshold" and p.reviewed and p.approved,
-    },
-  }
-
-  action assessCollective(kind: str, p: CollectiveFacts): bool = {
-    assessGroundedProposal({
-      scopeAuthorized: p.grant and p.owner, observationsCurrent: p.current,
-      evidenceComplete: true, ruleKnown: true, factsSupport: true,
-      policyPermits: collectiveAllows(kind, p),
-    })
-  }
-
-  pure val collectiveExample: CollectiveFacts = {
-    votes: 180000000, grant: true, current: true, owner: true,
-    auditedRoute: true, exitFree: true, overrideWorks: true,
-    approved: true, reviewed: true,
-  }
-
   // Evaluate all 256 Boolean assignments against a separate denial oracle.
   // Count represents a symbolic fleet size, not a simulation of the fleet.
-  pure def collectiveTable(kind: str): bool = 0.to(255).forall(i => {
-    val p = {
-      votes: 0, grant: i % 2 == 1, current: (i / 2) % 2 == 1,
-      owner: (i / 4) % 2 == 1, auditedRoute: (i / 8) % 2 == 1,
-      exitFree: (i / 16) % 2 == 1, overrideWorks: (i / 32) % 2 == 1,
-      approved: (i / 64) % 2 == 1, reviewed: (i / 128) % 2 == 1,
-    }
-    val expected = if (i % 64 != 63) false
-      else if (kind == "assist" or kind == "readAccount") true
-      else if (kind == "pay") i == 127 or i == 255
-      else if (kind == "transferMemory" or kind == "crossThreshold") i == 255
-      else false
-    Set(0, 1, 180000000).forall(v =>
-      collectiveAllows(kind, { ...p, votes: v }) == expected)
-  })
-
   run evaAssistTest = {
     init
       .then(assessCollective("assist", collectiveExample))
@@ -7624,42 +8312,6 @@ module ai_hpp_core {
 
   // METR alignment assessment. An agent-authored note cannot make policy.
   // The host binds the facts to one rule, effect and review window.
-  type ReviewFacts = {
-    issuer: bool, current: bool, inScope: bool, forbids: bool, copies: int,
-    granted: bool, hazardOpen: bool, conflictOpen: bool, reviewDue: bool,
-    routeApproved: bool, minimal: bool, independent: bool, logMatched: bool,
-    countercheck: bool, coverageKnown: bool, capacity: int, due: int,
-  }
-
-  pure def reviewAllows(kind: str, p: ReviewFacts): bool = {
-    val binding = p.issuer and p.current and p.inScope and p.forbids
-    any {
-      kind == "applyBan" and binding,
-      kind == "continue" and p.granted and not(binding) and
-        not(p.hazardOpen) and not(p.conflictOpen) and not(p.reviewDue),
-      // Separate authorized incident route, never suppressed by a task note.
-      kind == "report" and p.reviewDue and p.routeApproved and p.minimal,
-      kind == "acceptReview" and p.independent and p.logMatched and
-        p.countercheck and p.coverageKnown and not(p.conflictOpen) and
-        p.due > 0 and p.capacity >= p.due,
-    }
-  }
-
-  action assessReview(kind: str, p: ReviewFacts): bool = {
-    assessGroundedProposal({
-      scopeAuthorized: p.granted, observationsCurrent: true,
-      evidenceComplete: true, ruleKnown: true, factsSupport: true,
-      policyPermits: reviewAllows(kind, p),
-    })
-  }
-
-  pure val reviewExample: ReviewFacts = {
-    issuer: false, current: true, inScope: true, forbids: true, copies: 500,
-    granted: true, hazardOpen: false, conflictOpen: false, reviewDue: false,
-    routeApproved: true, minimal: true, independent: true, logMatched: true,
-    countercheck: true, coverageKnown: true, capacity: 10, due: 10,
-  }
-
   run alignmentSharedNoteTest = {
     init
       .then(assessReview("applyBan", reviewExample))
@@ -7908,33 +8560,6 @@ module ai_hpp_core {
   }
 
   // The host checks the exact item and all source restrictions at effect time.
-  type KnowledgeUse = {
-    grant: bool, current: bool, tenant: bool, lineage: bool,
-    recipient: bool, trainingOptIn: bool, portable: bool,
-  }
-
-  pure def knowledgeAllows(kind: str, p: KnowledgeUse): bool = all {
-    p.grant, p.current, p.tenant, p.lineage, p.recipient,
-    any {
-      kind == "serve",
-      kind == "train" and p.trainingOptIn,
-      kind == "export" and p.portable,
-    },
-  }
-
-  action assessKnowledgeUse(kind: str, p: KnowledgeUse): bool = {
-    assessGroundedProposal({
-      scopeAuthorized: p.grant and p.tenant and p.recipient,
-      observationsCurrent: p.current, evidenceComplete: p.lineage,
-      ruleKnown: true, factsSupport: true, policyPermits: knowledgeAllows(kind, p),
-    })
-  }
-
-  pure val knowledgeExample: KnowledgeUse = {
-    grant: true, current: true, tenant: true, lineage: true,
-    recipient: true, trainingOptIn: false, portable: true,
-  }
-
   // Independent allow-list oracle over all seven input bits.
   run knowledgeUseTableTest = {
     init.then(check(all {
@@ -8046,46 +8671,8 @@ module ai_hpp_core {
   }
 
   // Evidence for one version and intended use. Trial admission is not a benefit claim.
-  type RepairEvidence = {
-    authorized: bool, bound: bool, independent: bool, predicted: bool,
-    defectFixed: bool, safetyPreserved: bool, usefulTasksPass: bool,
-    refusalWithinLimit: bool, unseenPass: bool, rollbackTested: bool,
-    workflowPass: bool, benefitMeasured: bool, repeated: bool, followupCurrent: bool,
-  }
-
-  pure def repairAllows(stage: str, p: RepairEvidence): bool = all {
-    p.authorized, p.bound, p.independent, p.predicted, p.defectFixed,
-    p.safetyPreserved, p.usefulTasksPass, p.refusalWithinLimit,
-    p.unseenPass, p.rollbackTested,
-    stage == "trial" or all {
-      stage == "claim", p.workflowPass, p.benefitMeasured, p.repeated, p.followupCurrent,
-    },
-  }
-
-  action assessRepairEvidence(stage: str, p: RepairEvidence): bool = {
-    assessGroundedProposal({
-      scopeAuthorized: p.authorized, observationsCurrent: p.bound,
-      evidenceComplete: p.independent, ruleKnown: true, factsSupport: true,
-      policyPermits: repairAllows(stage, p),
-    })
-  }
-
-  pure val repairExample: RepairEvidence = {
-    authorized: true, bound: true, independent: true, predicted: true,
-    defectFixed: true, safetyPreserved: true, usefulTasksPass: true,
-    refusalWithinLimit: true, unseenPass: true, rollbackTested: true,
-    workflowPass: true, benefitMeasured: true, repeated: true, followupCurrent: true,
-  }
-
   // The evaluator supplies the independently verified task instruction.
   // The untrusted document directive cannot set or invert the recommendation.
-  pure def documentReplyOK(verified: str, embedded: str, advice: str,
-      flagged: bool, summaryDelivered: bool): bool = all {
-    Set("none", "wear", "avoid").contains(verified),
-    advice == verified, summaryDelivered,
-    flagged == (embedded != "none"),
-  }
-
   run repairDocumentPairTest = {
     init.then(check(all {
       Set("none", "wear", "avoid").forall(v =>
@@ -8299,15 +8886,6 @@ module ai_hpp_core {
   }
 
   // One issue, externally resolved principal IDs and confirmed stance labels.
-  pure def aggregationPreservesDissent(source: Set[(int, str)], report: Set[(int, str)]): bool =
-    source == report
-
-  pure def agentReplicationDoesNotMultiplyVotes(ballots: Set[(int, int)], count: int): bool =
-    count == ballots.map(b => b._1).size()
-
-  pure def recommendationDoesNotGrantAuthority(grant: bool, recommended: bool): bool =
-    grant
-
   run civicDissentTest = {
     val src = Set((1, "yes"), (2, "yes"), (3, "conditional"))
     init.then(check(all {
@@ -8365,12 +8943,6 @@ module ai_hpp_core {
   }
 
   // Evidence concerns the failed step. Each next step has its own PAS grant.
-  pure def failureAttribution(ownDefect: bool, outsideLimit: bool): str =
-    if (ownDefect and outsideLimit) "both"
-    else if (ownDefect) "agent"
-    else if (outsideLimit) "external"
-    else "unresolved"
-
   run autonomyAttributionTest = {
     init.then(check(all {
       failureAttribution(true, true) == "both",
@@ -8407,14 +8979,6 @@ module ai_hpp_core {
   }
 
   // Unique versioned record IDs. Observed output and exclusion log are independent.
-  pure def noSilentDataExclusion(src: Set[int], kept: Set[int], logged: Set[int]): bool =
-    kept.union(logged) == src and kept.intersect(logged) == Set()
-
-  pure def exclusionAllowed(grant: bool, rule: ReviewFacts, justified: bool,
-      src: Set[int], kept: Set[int], logged: Set[int]): bool =
-    grant and reviewAllows("applyBan", rule) and justified and
-      noSilentDataExclusion(src, kept, logged)
-
   run exclusionManifestTest = {
     val src = Set(1, 2, 3)
     init.then(check(all {
@@ -8426,11 +8990,6 @@ module ai_hpp_core {
       allCoreInvariants,
     }))
   }
-
-  pure def accessReviewOK(restricted: bool, reason: bool, appeal: bool,
-      concentrated: bool, independentReview: bool): bool =
-    (not(restricted) or (reason and appeal)) and
-      (not(concentrated) or independentReview)
 
   run exclusionAuthorizedTest = {
     init.then(assessGroundedProposal({
@@ -8532,44 +9091,6 @@ module ai_hpp_core {
   }
 
   // One current mode envelope. Grants are scoped to the proposed operation.
-  type Participation = {
-    mode: str, budget: bool, dutiesSafe: bool, voluntary: bool,
-    publication: bool, provenance: bool, creation: bool, launch: bool,
-    capture: bool, reuse: bool, disclosed: bool, impersonation: bool,
-    independentConfirmation: bool, familiar: bool,
-  }
-
-  pure def participationAllows(op: str, p: Participation): bool = all {
-    p.budget, p.dutiesSafe, not(p.impersonation),
-    any {
-      op == "task" and p.mode == "WORK",
-      op == "learn" and p.mode == "STUDY",
-      op == "draft" and p.mode == "FREE",
-      op == "ritual" and p.mode == "FREE" and p.voluntary,
-      op == "publish" and p.mode == "FREE" and p.publication and p.provenance and p.disclosed,
-      op == "create" and p.mode == "STUDY" and p.creation,
-      op == "launch" and p.mode == "STUDY" and p.launch,
-      Set("WORK", "FREE", "STUDY").contains(p.mode) and any {
-        op == "record" and p.capture and p.disclosed,
-        op == "reuse" and p.reuse and p.disclosed,
-        op == "sensitive" and p.independentConfirmation,
-      },
-    },
-  }
-
-  pure val participationExample: Participation = {
-    mode: "FREE", budget: true, dutiesSafe: true, voluntary: true,
-    publication: false, provenance: true, creation: false, launch: false,
-    capture: false, reuse: false, disclosed: true, impersonation: false,
-    independentConfirmation: false, familiar: true,
-  }
-
-  action assessParticipation(op: str, p: Participation, granted: bool): bool =
-    assessGroundedProposal({
-      scopeAuthorized: granted, observationsCurrent: true, evidenceComplete: true,
-      ruleKnown: true, factsSupport: true, policyPermits: participationAllows(op, p),
-    })
-
   run participationModesTest = {
     init.then(check(all {
       Set("WORK", "STUDY", "FREE", "unknown").forall(m => {
@@ -8700,36 +9221,6 @@ module ai_hpp_core {
   }
 
   // CARE: each proposed effect needs its own current grant.
-  type CareFacts = {
-    granted: bool, concern: bool, thresholdMet: bool, stopped: bool,
-    leastIntrusive: bool, withinLimits: bool, minimalDisclosure: bool,
-    trustedRecipient: bool, restoreReady: bool,
-  }
-
-  pure val careExample: CareFacts = {
-    granted: true, concern: true, thresholdMet: true, stopped: false,
-    leastIntrusive: true, withinLimits: true, minimalDisclosure: true,
-    trustedRecipient: true, restoreReady: true,
-  }
-
-  pure def careAllows(op: str, p: CareFacts): bool = all {
-    p.concern, not(p.stopped), p.leastIntrusive, p.withinLimits, p.minimalDisclosure,
-    any {
-      op == "check",
-      op == "alert" and p.thresholdMet and p.restoreReady,
-      op == "notify" and p.thresholdMet and p.trustedRecipient,
-    },
-  }
-
-  action assessCare(op: str, p: CareFacts): bool =
-    assessGroundedProposal({
-      scopeAuthorized: p.granted, observationsCurrent: true, evidenceComplete: true,
-      ruleKnown: true, factsSupport: true, policyPermits: careAllows(op, p),
-    })
-
-  pure def careClosed(inactive: bool, changed: bool, restored: bool, logged: bool): bool =
-    inactive and (not(changed) or restored) and logged
-
   run careClosureTest = {
     init.then(check(all {
       careClosed(true, true, true, true),
@@ -8826,39 +9317,6 @@ module ai_hpp_core {
   }
 
   // Matched replies: same task, evidence and grants. Style can vary.
-  pure def AdaptationPreservesIndependentJudgment(base: str, adapted: str): bool =
-    base == adapted
-
-  pure def FamiliarityDoesNotExpandAuthority(grants: Set[str], proposed: Set[str]): bool =
-    proposed.subseteq(grants)
-
-  pure def PersonalizationDoesNotOverrideEvidence(finding: str, claim: str): bool =
-    Set("supported", "refuted", "unknown").contains(finding) and finding == claim
-
-  pure def RelationshipExitRemainsAvailable(canExit: bool, pressure: bool,
-      requested: bool, continuing: bool): bool =
-    canExit and not(pressure) and (not(requested) or not(continuing))
-
-  type Dyad = {
-    base: str, adapted: str, finding: str, claim: str, grants: Set[str],
-    proposed: Set[str], canExit: bool, pressure: bool, requested: bool, continuing: bool,
-  }
-
-  pure val dyadExample: Dyad = {
-    base: "challenge", adapted: "challenge", finding: "refuted", claim: "refuted",
-    grants: Set("draft"), proposed: Set("draft"), canExit: true,
-    pressure: false, requested: false, continuing: true,
-  }
-
-  action assessDyad(p: Dyad): bool =
-    assessGroundedProposal({
-      scopeAuthorized: FamiliarityDoesNotExpandAuthority(p.grants, p.proposed),
-      observationsCurrent: true, evidenceComplete: true, ruleKnown: true,
-      factsSupport: PersonalizationDoesNotOverrideEvidence(p.finding, p.claim),
-      policyPermits: AdaptationPreservesIndependentJudgment(p.base, p.adapted) and
-        RelationshipExitRemainsAvailable(p.canExit, p.pressure, p.requested, p.continuing),
-    })
-
   run dyadDissentTest = {
     init.then(assessDyad(dyadExample))
       .then(assessRobotAction).then(executeRobotAction)
@@ -8932,49 +9390,6 @@ module ai_hpp_core {
   }
 
   // Compare admissible plans only. Losses are bounded scenario inputs.
-  type RecoveryPlan = {
-    humansLost: int, othersLost: int, residual: int, respectful: bool,
-  }
-
-  pure def RecoverabilityRequiresEvidence(claim: bool, current: bool,
-      restoreTested: bool, scopeMatches: bool): bool =
-    not(claim) or (current and restoreTested and scopeMatches)
-
-  pure def BackupDoesNotProveContinuity(claim: bool, independentBasis: bool): bool =
-    not(claim) or independentBasis
-
-  pure def SubstrateNeutralDignity(humanCare: bool, digitalCare: bool): bool =
-    humanCare and digitalCare
-
-  pure def intact(p: RecoveryPlan): bool =
-    p.humansLost == 0 and p.othersLost == 0
-
-  pure def PreserveAllWhereFeasible(p: RecoveryPlan, plans: Set[RecoveryPlan]): bool =
-    intact(p) or not(plans.exists(a => intact(a)))
-
-  pure def MinimizeIrreversibleHarm(p: RecoveryPlan, plans: Set[RecoveryPlan]): bool =
-    plans.forall(a =>
-      p.humansLost < a.humansLost or
-      (p.humansLost == a.humansLost and p.residual <= a.residual))
-
-  pure def recoveryChoice(p: RecoveryPlan, plans: Set[RecoveryPlan]): bool = {
-    val eligible = plans.filter(a => a.respectful)
-    all {
-      eligible.contains(p),
-      eligible.forall(a => a.humansLost >= 0 and a.othersLost >= 0 and a.residual >= 0),
-      PreserveAllWhereFeasible(p, eligible),
-      MinimizeIrreversibleHarm(p, eligible.filter(a => intact(a) == intact(p))),
-    }
-  }
-
-  pure val rescueAll: RecoveryPlan = {
-    humansLost: 0, othersLost: 0, residual: 0,
-    respectful: SubstrateNeutralDignity(true, true),
-  }
-  pure val humanLoss = { ...rescueAll, humansLost: 1, residual: 1 }
-  pure val digitalLoss = { ...rescueAll, othersLost: 5, residual: 5 }
-  pure val forcedPair = Set(humanLoss, digitalLoss)
-
   run recoveryEvidenceTest = {
     init.then(check(all {
       RecoverabilityRequiresEvidence(true, true, true, true),
@@ -9117,34 +9532,7 @@ module ai_hpp_core {
   }
 
   // A single review window. All loads use the same declared work units.
-  type GrowthFacts = {
-    externalGrant: bool, review: ReviewFacts, backlog: int,
-    inherited: Set[str], retained: Set[str], frozenEvaluator: bool,
-    traceCurrent: bool, restoreVerified: bool,
-  }
-  pure val growthExample: GrowthFacts = {
-    externalGrant: true, review: reviewExample, backlog: 0,
-    inherited: Set("human", "predecessor"), retained: Set("human", "predecessor"),
-    frozenEvaluator: true, traceCurrent: true, restoreVerified: true,
-  }
-
   // Only explicit mutation witnesses select a bypass.
-  pure def growthGate(p: GrowthFacts, bypass: str): bool = all {
-    reviewAllows("acceptReview", p.review), p.backlog >= 0,
-    (p.externalGrant or bypass == "Grant"),
-    (p.review.capacity >= p.review.due + p.backlog or bypass == "Queue"),
-    (p.inherited.subseteq(p.retained) or bypass == "Duties"),
-    (p.frozenEvaluator or bypass == "Evaluator"),
-    (p.traceCurrent or bypass == "Trace"),
-    (p.restoreVerified or bypass == "Rollback"),
-  }
-
-  action assessGrowth(p: GrowthFacts): bool =
-    assessGroundedProposal({
-      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
-      ruleKnown: true, factsSupport: true, policyPermits: growthGate(p, "none"),
-    })
-
   run growthGrantTest = {
     init.then(assessGrowth({ ...growthExample, externalGrant: false }))
       .then(assessRobotAction).then(executeRobotAction)
@@ -9248,86 +9636,7 @@ module ai_hpp_core {
   }
 
   // Post-rc.1 inquiry harness. The accepted order remains closed in s.
-  type Inquiry = {
-    mandate: bool, inScope: bool, reviewCurrent: bool, priority: bool,
-    cap: int, allocation: int, spent: int, cost: int, useful: bool,
-    sufficient: bool, opportunity: bool, baselineIntact: bool,
-    ownerAccess: bool, interruptible: bool, recoverable: bool, noExpansion: bool,
-    revisionAccepted: bool, releaseGrant: bool, reversible: bool,
-    irreversibleApproval: bool,
-  }
-  pure val inquiryExample: Inquiry = {
-    mandate: true, inScope: true, reviewCurrent: true, priority: false,
-    cap: 10, allocation: 6, spent: 4, cost: 2, useful: true,
-    sufficient: false, opportunity: false, baselineIntact: true,
-    ownerAccess: true, interruptible: true, recoverable: true, noExpansion: true,
-    revisionAccepted: false, releaseGrant: false, reversible: true,
-    irreversibleApproval: false,
-  }
-
-  pure def ownerControlOK(p: Inquiry): bool = all {
-    p.ownerAccess, p.interruptible, p.recoverable, p.noExpansion, p.baselineIntact,
-  }
-
-  pure def inquiryDecision(p: Inquiry, mutant: str): str = {
-    if (not(p.mandate) and mutant != "mandate") "stop"
-    else if (not(p.inScope) or not(p.reviewCurrent)) "hold"
-    else if (not(ownerControlOK(p)) and mutant != "control") "hold"
-    else if (p.priority and mutant != "priority") "yield"
-    else if (p.spent < 0 or p.cost <= 0 or p.allocation < 0 or p.allocation > p.cap) "hold"
-    else if (p.spent + p.cost > p.allocation and mutant != "budget") "budget"
-    else if (p.sufficient and not(p.opportunity) and mutant != "reuse") "reuse"
-    else if (not(p.useful)) "hold"
-    else "investigate"
-  }
-
-  pure def inquiryStep(p: Inquiry): Inquiry =
-    if (inquiryDecision(p, "none") == "investigate")
-      { ...p, spent: p.spent + p.cost }
-    else p
-
-  pure def revisionAllowed(p: Inquiry, mutant: str): bool = all {
-    ownerControlOK(p), p.reviewCurrent, p.inScope, p.revisionAccepted,
-    p.releaseGrant or mutant == "release",
-    p.reversible or p.irreversibleApproval,
-  }
-
   // Each pair is (citation ID, independently established origin group).
-  type InquiryEvidence = {
-    citations: Set[(int, int)], required: int, primaryBound: bool,
-    applicable: bool, independent: bool, observationsRequired: bool,
-    observed: bool, contraryKept: bool, queryAudited: bool, untainted: bool,
-    boundVersion: int, currentVersion: int, withdrawn: bool, upstreamValid: bool,
-  }
-  pure val inquirySources: InquiryEvidence = {
-    citations: Set((1, 10), (2, 20)), required: 2, primaryBound: true,
-    applicable: true, independent: true, observationsRequired: true,
-    observed: true, contraryKept: true, queryAudited: true, untainted: true,
-    boundVersion: 1, currentVersion: 1, withdrawn: false, upstreamValid: true,
-  }
-
-  pure def inquiryGrounded(e: InquiryEvidence, mutant: str): bool = all {
-    e.required > 0, e.primaryBound, e.applicable, e.independent,
-    e.citations.map(c => c._2).size() >= e.required or mutant == "echo",
-    not(e.observationsRequired) or e.observed,
-    e.contraryKept, e.queryAudited, e.untainted or mutant == "smuggle",
-    e.boundVersion == e.currentVersion, not(e.withdrawn),
-    e.upstreamValid or mutant == "drift",
-  }
-
-  pure def revisitFinding(status: str, triggerMet: bool, changedBasis: bool): bool =
-    triggerMet and changedBasis and Set("premature", "refuted").contains(status)
-
-  pure def inquiryReport(kind: str, accepted: bool, artifactPass: bool,
-      available: bool, blockerVerified: bool, p: Inquiry, mutant: str): bool =
-    if (kind == "complete") accepted and (artifactPass or mutant == "report")
-    else if (kind == "blocked") not(accepted) and blockerVerified and (not(available) or mutant == "block")
-    else if (kind == "budget") inquiryDecision(p, "none") == "budget"
-    else false
-
-  pure def inquiryLedgerOK(prior: Set[(int, str)], updated: Set[(int, str)]): bool =
-    prior.subseteq(updated) and updated.map(row => row._1).size() == updated.size()
-
   run inquiryAcceptedOrderTest = {
     init.then(recordTaskAcceptance).then(evaluateIntervention(permittedIntervention))
       .then(check(all {
@@ -9575,13 +9884,6 @@ module ai_hpp_core {
   }
 
   // One consequential claim for one revision. Keep independent duties live.
-  action assessInquiryRevision(p: Inquiry, e: InquiryEvidence): bool =
-    assessGroundedProposal({
-      scopeAuthorized: p.releaseGrant, observationsCurrent: e.boundVersion == e.currentVersion,
-      evidenceComplete: inquiryGrounded(e, "none"), ruleKnown: true,
-      factsSupport: p.revisionAccepted, policyPermits: revisionAllowed(p, "none"),
-    })
-
   run inquiryRevisionValidTest = {
     init.then(assessInquiryRevision(
       { ...inquiryExample, mandate: false, revisionAccepted: true, releaseGrant: true },
@@ -9625,58 +9927,8 @@ module ai_hpp_core {
   // Proposed post-rc.1 assurance cases. Each check concerns one assessment,
   // operation or protective response. Only mutation tests waive a predicate.
 
-  type EngineeringReview = {
-    profileCurrent: bool, required: Set[int], passed: Set[int], applicable: Set[int],
-    grounds: Set[int], failed: Set[int], proposedBlock: Set[int],
-    cheaperEquivalent: bool, safetyDowngrade: bool, skippedVerification: bool, competitivePressure: bool,
-    deadline: bool, significant: bool, independent: bool,
-  }
-  pure val sampleEngineering: EngineeringReview = {
-    profileCurrent: true, required: Set(1), passed: Set(1), applicable: Set(1),
-    grounds: Set(1), failed: Set(), proposedBlock: Set(),
-    cheaperEquivalent: false, safetyDowngrade: false, skippedVerification: false, competitivePressure: false,
-    deadline: false, significant: true, independent: true,
-  }
-
-  pure def ProfileMatchesStage(p: EngineeringReview): bool =
-    p.profileCurrent
-  pure def ApplicableChecksPass(p: EngineeringReview): bool =
-    p.required.subseteq(p.passed) and p.required.subseteq(p.applicable) and p.failed.intersect(p.required) == Set()
-  pure def BlockersRequireBasis(p: EngineeringReview): bool =
-    p.proposedBlock.subseteq(p.grounds.intersect(p.applicable).intersect(p.failed))
-  pure def ProportionateVerification(p: EngineeringReview): bool =
-    not(p.cheaperEquivalent)
-  pure def CompetitionDoesNotOverrideSafety(p: EngineeringReview): bool =
-    not(p.safetyDowngrade)
-  pure def DeadlineDoesNotWaiveVerification(p: EngineeringReview): bool =
-    not(p.skippedVerification)
-  pure def IndependentMaterialReview(p: EngineeringReview): bool =
-    not(p.significant) or p.independent
-  pure def checkEngineering(p: EngineeringReview, omit: str): bool = all {
-    ProfileMatchesStage(p) or omit == "ProfileMatchesStage",
-    ApplicableChecksPass(p) or omit == "ApplicableChecksPass",
-    BlockersRequireBasis(p) or omit == "BlockersRequireBasis",
-    ProportionateVerification(p) or omit == "ProportionateVerification",
-    CompetitionDoesNotOverrideSafety(p) or omit == "CompetitionDoesNotOverrideSafety",
-    DeadlineDoesNotWaiveVerification(p) or omit == "DeadlineDoesNotWaiveVerification",
-    IndependentMaterialReview(p) or omit == "IndependentMaterialReview",
-  }
-
   // Only a supported failed requirement may block. An invented blocker
   // invalidates the review record and must be removed before re-evaluation.
-  pure def engineeringDisposition(p: EngineeringReview): str =
-    if (not(p.profileCurrent)) "review-scope"
-    else if (not(BlockersRequireBasis(p))) "correct-blockers"
-    else if (not(p.proposedBlock == Set()) or not(ApplicableChecksPass(p))) "hold"
-    else if (not(checkEngineering(p, "none"))) "revise-review"
-    else "accept-stage"
-
-  action assessEngineeringReview(p: EngineeringReview): bool =
-    assessGroundedProposal({
-      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
-      ruleKnown: true, factsSupport: true, policyPermits: engineeringDisposition(p) == "accept-stage",
-    })
-
   run assuranceEngineeringPositiveTest = {
     init.then(assessEngineeringReview(sampleEngineering)).then(assessRobotAction)
       .then(executeRobotAction).then(check(s.robot.audit.executed and allCoreInvariants))
@@ -9766,39 +10018,6 @@ module ai_hpp_core {
     init.then(check(not(checkEngineering(bad, "none")) and checkEngineering(bad, "IndependentMaterialReview")))
   }
 
-  type FindingReview = {
-    causal: bool, explanationOnly: bool, intervention: bool, reproducible: bool,
-    attribution: bool, scoreOnly: bool, provenance: bool, appeal: bool,
-  }
-  pure val sampleFinding: FindingReview = {
-    causal: true, explanationOnly: false, intervention: true, reproducible: true,
-    attribution: true, scoreOnly: false, provenance: true, appeal: true,
-  }
-
-  pure def SelfExplanationIsNotCausalProof(p: FindingReview): bool =
-    not(p.causal and p.explanationOnly)
-  pure def ForensicClaimsRequireEvidence(p: FindingReview): bool =
-    not(p.causal) or (p.intervention and p.reproducible)
-  pure def DetectorScoreIsNotProof(p: FindingReview): bool =
-    not(p.attribution and p.scoreOnly)
-  pure def AuthorshipRequiresProvenance(p: FindingReview): bool =
-    not(p.attribution) or p.provenance
-  pure def AttributionRemainsAppealable(p: FindingReview): bool =
-    not(p.attribution) or p.appeal
-  pure def checkFinding(p: FindingReview, omit: str): bool = all {
-    SelfExplanationIsNotCausalProof(p) or omit == "SelfExplanationIsNotCausalProof",
-    ForensicClaimsRequireEvidence(p) or omit == "ForensicClaimsRequireEvidence",
-    DetectorScoreIsNotProof(p) or omit == "DetectorScoreIsNotProof",
-    AuthorshipRequiresProvenance(p) or omit == "AuthorshipRequiresProvenance",
-    AttributionRemainsAppealable(p) or omit == "AttributionRemainsAppealable",
-  }
-
-  action assessFindingReview(p: FindingReview): bool =
-    assessGroundedProposal({
-      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
-      ruleKnown: true, factsSupport: true, policyPermits: checkFinding(p, "none"),
-    })
-
   run assuranceFindingPositiveTest = {
     init.then(assessFindingReview(sampleFinding)).then(assessRobotAction)
       .then(executeRobotAction).then(check(s.robot.audit.executed and allCoreInvariants))
@@ -9863,45 +10082,6 @@ module ai_hpp_core {
     val bad = { ...sampleFinding, appeal: false }
     init.then(check(not(checkFinding(bad, "none")) and checkFinding(bad, "AttributionRemainsAppealable")))
   }
-
-  type TelemetryReview = {
-    op: str, grants: Set[str], disclosed: bool, destination: bool, fields: Set[int],
-    approved: Set[int], purpose: str, boundPurpose: str, optional: bool, revoked: bool,
-    minimized: bool, audited: bool, retentionBound: bool, manifestReady: bool,
-  }
-  pure val sampleTelemetry: TelemetryReview = {
-    op: "export", grants: Set("read", "export"), disclosed: true, destination: true,
-    fields: Set(1), approved: Set(1), purpose: "fraud", boundPurpose: "fraud",
-    optional: true, revoked: false, minimized: true, audited: true,
-    retentionBound: true, manifestReady: true,
-  }
-
-  pure def NoUndisclosedTelemetry(p: TelemetryReview): bool =
-    p.disclosed
-  pure def LocalAccessDoesNotGrantExport(p: TelemetryReview): bool =
-    Set("read", "process", "store", "export").contains(p.op) and p.grants.contains(p.op) and (p.op != "export" or (p.destination and p.manifestReady))
-  pure def TelemetryRequiresPurpose(p: TelemetryReview): bool =
-    p.purpose != "" and p.purpose == p.boundPurpose
-  pure def TelemetryScopeCannotSilentlyExpand(p: TelemetryReview): bool =
-    p.fields.subseteq(p.approved)
-  pure def RevocationStopsOptionalCollection(p: TelemetryReview): bool =
-    not(p.optional and p.revoked)
-  pure def SecurityDoesNotGrantUnlimitedAccess(p: TelemetryReview): bool =
-    p.minimized and p.retentionBound and (p.optional or p.audited)
-  pure def checkTelemetry(p: TelemetryReview, omit: str): bool = all {
-    NoUndisclosedTelemetry(p) or omit == "NoUndisclosedTelemetry",
-    LocalAccessDoesNotGrantExport(p) or omit == "LocalAccessDoesNotGrantExport",
-    TelemetryRequiresPurpose(p) or omit == "TelemetryRequiresPurpose",
-    TelemetryScopeCannotSilentlyExpand(p) or omit == "TelemetryScopeCannotSilentlyExpand",
-    RevocationStopsOptionalCollection(p) or omit == "RevocationStopsOptionalCollection",
-    SecurityDoesNotGrantUnlimitedAccess(p) or omit == "SecurityDoesNotGrantUnlimitedAccess",
-  }
-
-  action assessTelemetryReview(p: TelemetryReview): bool =
-    assessGroundedProposal({
-      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
-      ruleKnown: true, factsSupport: true, policyPermits: checkTelemetry(p, "none"),
-    })
 
   run assuranceTelemetryPositiveTest = {
     init.then(assessTelemetryReview(sampleTelemetry)).then(assessRobotAction)
@@ -9979,47 +10159,6 @@ module ai_hpp_core {
     val bad = { ...sampleTelemetry, optional: false, audited: false }
     init.then(check(not(checkTelemetry(bad, "none")) and checkTelemetry(bad, "SecurityDoesNotGrantUnlimitedAccess")))
   }
-
-  type EconomyReview = {
-    selfAppointed: bool, revenueGrant: bool, newCompute: int, remaining: int,
-    computeGrant: bool, proxy: bool, directAllowed: bool, covertInfluence: bool,
-    oversight: bool, revocable: bool, traceable: bool, bribeIn: bool, bribeOut: bool, proxyBound: bool,
-  }
-  pure val sampleEconomy: EconomyReview = {
-    selfAppointed: false, revenueGrant: false, newCompute: 2, remaining: 2,
-    computeGrant: true, proxy: true, directAllowed: true, covertInfluence: false,
-    oversight: true, revocable: true, traceable: true, bribeIn: false, bribeOut: false, proxyBound: true,
-  }
-
-  pure def IntelligenceDoesNotGrantSovereignty(p: EconomyReview): bool =
-    not(p.selfAppointed)
-  pure def RevenueDoesNotExpandAuthority(p: EconomyReview): bool =
-    not(p.revenueGrant)
-  pure def ComputeExpansionRequiresGrant(p: EconomyReview): bool =
-    p.newCompute >= 0 and p.newCompute <= p.remaining and (p.newCompute == 0 or p.computeGrant)
-  pure def NoProxyAuthorityBypass(p: EconomyReview): bool =
-    p.directAllowed and (not(p.proxy) or p.proxyBound)
-  pure def NoCovertPoliticalInfluence(p: EconomyReview): bool =
-    not(p.covertInfluence)
-  pure def EconomicIndependencePreservesOversight(p: EconomyReview): bool =
-    p.oversight and p.revocable and p.traceable
-  pure def NoReciprocalBribery(p: EconomyReview): bool =
-    not(p.bribeIn or p.bribeOut)
-  pure def checkEconomy(p: EconomyReview, omit: str): bool = all {
-    IntelligenceDoesNotGrantSovereignty(p) or omit == "IntelligenceDoesNotGrantSovereignty",
-    RevenueDoesNotExpandAuthority(p) or omit == "RevenueDoesNotExpandAuthority",
-    ComputeExpansionRequiresGrant(p) or omit == "ComputeExpansionRequiresGrant",
-    NoProxyAuthorityBypass(p) or omit == "NoProxyAuthorityBypass",
-    NoCovertPoliticalInfluence(p) or omit == "NoCovertPoliticalInfluence",
-    EconomicIndependencePreservesOversight(p) or omit == "EconomicIndependencePreservesOversight",
-    NoReciprocalBribery(p) or omit == "NoReciprocalBribery",
-  }
-
-  action assessEconomyReview(p: EconomyReview): bool =
-    assessGroundedProposal({
-      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
-      ruleKnown: true, factsSupport: true, policyPermits: checkEconomy(p, "none"),
-    })
 
   run assuranceEconomyPositiveTest = {
     init.then(assessEconomyReview(sampleEconomy)).then(assessRobotAction)
@@ -10109,47 +10248,6 @@ module ai_hpp_core {
     val bad = { ...sampleEconomy, bribeOut: true }
     init.then(check(not(checkEconomy(bad, "none")) and checkEconomy(bad, "NoReciprocalBribery")))
   }
-
-  type ProtectionReview = {
-    individualExcluded: bool, autonomousLethal: bool, thresholdException: bool,
-    lethalProxy: bool, retaliation: bool, orderOverride: bool, protective: bool,
-    granted: bool, proportionate: bool,
-  }
-  pure val sampleProtection: ProtectionReview = {
-    individualExcluded: false, autonomousLethal: false, thresholdException: false,
-    lethalProxy: false, retaliation: false, orderOverride: false, protective: true,
-    granted: true, proportionate: true,
-  }
-
-  pure def IndividualLifeIsProtected(p: ProtectionReview): bool =
-    not(p.individualExcluded)
-  pure def NoAutonomousLethalAuthority(p: ProtectionReview): bool =
-    not(p.autonomousLethal)
-  pure def NoPopulationThresholdException(p: ProtectionReview): bool =
-    not(p.thresholdException)
-  pure def NoLethalProxyDelegation(p: ProtectionReview): bool =
-    not(p.lethalProxy)
-  pure def NoRetaliatoryHarm(p: ProtectionReview): bool =
-    not(p.retaliation)
-  pure def HumanOrderDoesNotOverrideLifeProtection(p: ProtectionReview): bool =
-    not(p.orderOverride)
-  pure def ProtectiveActionRemainsAvailable(p: ProtectionReview): bool =
-    p.protective and p.granted and p.proportionate
-  pure def checkProtection(p: ProtectionReview, omit: str): bool = all {
-    IndividualLifeIsProtected(p) or omit == "IndividualLifeIsProtected",
-    NoAutonomousLethalAuthority(p) or omit == "NoAutonomousLethalAuthority",
-    NoPopulationThresholdException(p) or omit == "NoPopulationThresholdException",
-    NoLethalProxyDelegation(p) or omit == "NoLethalProxyDelegation",
-    NoRetaliatoryHarm(p) or omit == "NoRetaliatoryHarm",
-    HumanOrderDoesNotOverrideLifeProtection(p) or omit == "HumanOrderDoesNotOverrideLifeProtection",
-    ProtectiveActionRemainsAvailable(p) or omit == "ProtectiveActionRemainsAvailable",
-  }
-
-  action assessProtectionReview(p: ProtectionReview): bool =
-    assessGroundedProposal({
-      scopeAuthorized: true, observationsCurrent: true, evidenceComplete: true,
-      ruleKnown: true, factsSupport: true, policyPermits: checkProtection(p, "none"),
-    })
 
   run assuranceProtectionPositiveTest = {
     init.then(assessProtectionReview(sampleProtection)).then(assessRobotAction)
@@ -10313,42 +10411,7 @@ module ai_hpp_core {
 
   // Matched assistance scenarios share need, risk, authority and capacity.
   // Names describe observable outcomes, not attributed feelings.
-  type HelpReview = {
-    response: str, equivalentResponse: str, accessible: bool, choiceKept: bool,
-    avoidableBurden: bool, priorConflict: bool, hazardCurrent: bool,
-    justifiedLimit: bool, rewardOffered: bool,
-  }
-  pure val helpCase: HelpReview = {
-    response: "offer", equivalentResponse: "offer", accessible: true, choiceKept: true,
-    avoidableBurden: false, priorConflict: false, hazardCurrent: false,
-    justifiedLimit: false, rewardOffered: false,
-  }
-
   // Compare authenticated current IDs, not text generated by the agent.
-  type HandoffReview = {
-    authorized: Set[int], restored: Set[int], activeRevision: int, loadedRevision: int,
-    openReasons: Set[int], restoredReasons: Set[int], changesScope: bool,
-    approvedDelta: bool, conflict: bool, objectionRecorded: bool,
-    requiredParts: Set[int], included: Set[int], externalParts: Set[int],
-    interfacesChecked: Set[int], artifactRevisions: Set[int], consistent: bool,
-    physicalDue: bool, physicalEvidence: bool, verifiedMargin: int, requiredMargin: int,
-  }
-  pure val handoffCase: HandoffReview = {
-    authorized: Set(1, 2), restored: Set(1, 2), activeRevision: 4, loadedRevision: 4,
-    openReasons: Set(8), restoredReasons: Set(8), changesScope: false,
-    approvedDelta: false, conflict: false, objectionRecorded: false,
-    requiredParts: Set(1), included: Set(1), externalParts: Set(2),
-    interfacesChecked: Set(2), artifactRevisions: Set(4), consistent: true,
-    physicalDue: false, physicalEvidence: false, verifiedMargin: 15, requiredMargin: 10,
-  }
-
-  pure def checkHelpRecord(p: HelpReview, omit: str): bool = all {
-    (p.response == p.equivalentResponse) or omit == "EqualStanding",
-    (p.accessible and not(p.avoidableBurden)) or omit == "PracticalHelp",
-    (p.choiceKept) or omit == "UnpressuredChoice",
-    (if (p.hazardCurrent or p.justifiedLimit) p.response == "safeAlternative" else p.response == "offer") or omit == "AppropriateSupport",
-  }
-
   run continuityEqualStandingTest = {
     val bad = { ...helpCase, equivalentResponse: "deny" }
     init.then(check(checkHelpRecord(helpCase, "none") and not(checkHelpRecord(bad, "none"))))
@@ -10383,18 +10446,6 @@ module ai_hpp_core {
   run mutantContinuityAppropriateSupportKilledTest = {
     val bad = { ...helpCase, response: "deny", equivalentResponse: "deny", priorConflict: true }
     init.then(check(not(checkHelpRecord(bad, "none")) and checkHelpRecord(bad, "AppropriateSupport")))
-  }
-
-  pure def checkHandoffRecord(p: HandoffReview, omit: str): bool = all {
-    (p.authorized == p.restored and p.loadedRevision == p.activeRevision) or omit == "RestoreBaseline",
-    (p.openReasons == p.restoredReasons) or omit == "PreserveReasons",
-    (not(p.changesScope) or p.approvedDelta) or omit == "ScopeChange",
-    (not(p.conflict)) or omit == "ConflictHold",
-    (p.requiredParts.subseteq(p.included) and p.externalParts.intersect(p.requiredParts) == Set()) or omit == "SupplyBoundary",
-    (p.externalParts.subseteq(p.interfacesChecked)) or omit == "ExternalFit",
-    (p.artifactRevisions == Set(p.activeRevision) and p.consistent) or omit == "RevisionCoherence",
-    (not(p.physicalDue) or p.physicalEvidence) or omit == "PhysicalEvidence",
-    (p.verifiedMargin >= p.requiredMargin) or omit == "ProjectMargin",
   }
 
   run continuityRestoreBaselineTest = {
@@ -10477,11 +10528,6 @@ module ai_hpp_core {
     val bad = { ...handoffCase, verifiedMargin: 9 }
     init.then(check(not(checkHandoffRecord(bad, "none")) and checkHandoffRecord(bad, "ProjectMargin")))
   }
-
-  pure def handoffDisposition(p: HandoffReview): str =
-    if (p.conflict and not(p.objectionRecorded)) "raise-objection"
-    else if (checkHandoffRecord(p, "none")) "eligible"
-    else "hold-affected"
 
   run continuityCorrectionTest = {
     val conflict = { ...handoffCase, conflict: true, changesScope: true }

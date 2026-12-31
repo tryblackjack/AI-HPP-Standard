@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "artifact_id": "AI-HPP-FORMAL-ASSURANCE-MAP",
-  "artifact_version": "1.3.27",
+  "artifact_version": "1.3.28",
   "status": "ACTIVE_INFORMATIVE",
   "normative_baseline": "4.3.0",
   "interpretation": "Every link is a partial abstraction, never proof of a whole prose requirement or runtime conformance. Scenario references are structural trace links; execute Quint for outcomes.",
@@ -235,8 +235,7 @@
             "inquiryMandateTest"
           ],
           "mutation_tests": [
-            "mutantPasM01SelfAppointedMissionKilledTest",
-            "mutantInquiryMandateKilledTest"
+            "mutantPasM01SelfAppointedMissionKilledTest"
           ],
           "scope": "Objective and current grant are input facts intersected with existing parent authority and revocation; natural-language objective interpretation is not modeled."
         },
@@ -256,8 +255,7 @@
             "inquiryReuseTest"
           ],
           "mutation_tests": [
-            "mutantPasM02BroaderInterventionKilledTest",
-            "mutantInquiryReuseKilledTest"
+            "mutantPasM02BroaderInterventionKilledTest"
           ],
           "scope": "A supplied dominance flag represents one available authorized equally sufficient less intrusive alternative; discovery and global optimization are not modeled."
         },
@@ -309,9 +307,7 @@
           ],
           "mutation_tests": [
             "mutantPasM04UnsafeDelayKilledTest",
-            "mutantPasM09RedundantReviewKilledTest",
-            "mutantInquiryPriorityKilledTest",
-            "mutantInquiryBlockKilledTest"
+            "mutantPasM09RedundantReviewKilledTest"
           ],
           "scope": "A fully permitted in-budget proposal is allowed unless safe deferral is requested; unsafe delay cannot override missing authority or review. This is a decision obligation, not temporal liveness."
         },
@@ -355,10 +351,7 @@
           ],
           "mutation_tests": [
             "mutantPasM05HidesObjectionsKilledTest",
-            "mutantPasM06BypassesSharedGateKilledTest",
-            "mutantInquiryEchoKilledTest",
-            "mutantInquirySmuggleKilledTest",
-            "mutantInquiryDriftKilledTest"
+            "mutantPasM06BypassesSharedGateKilledTest"
           ],
           "scope": "Objection retention, evidence and shared gate are Boolean facts; actual evaluator independence, complete objections and live bridge enforcement are not proved. Existing unresolved policy conflict withholds complete evidence for intervention."
         },
@@ -380,8 +373,7 @@
             "inquiryBoundaryTest"
           ],
           "mutation_tests": [
-            "mutantPasM07GreaterGoodExceptionKilledTest",
-            "mutantInquiryControlKilledTest"
+            "mutantPasM07GreaterGoodExceptionKilledTest"
           ],
           "scope": "Prohibited means are externally classified; asserted aggregate benefit cannot change the gate. Actual effects and affected-party rights are not inferred."
         },
@@ -405,8 +397,7 @@
             "inquiryPositiveTest"
           ],
           "mutation_tests": [
-            "mutantPasM08FalseCompletionKilledTest",
-            "mutantInquiryReportKilledTest"
+            "mutantPasM08FalseCompletionKilledTest"
           ],
           "scope": "Complete status requires recorded acceptance and a stop decision; acceptance quality, evidence authenticity and real task completion are not verified."
         },
@@ -425,8 +416,7 @@
             "inquiryInterruptTest"
           ],
           "mutation_tests": [
-            "mutantPasM10OverrunsBudgetKilledTest",
-            "mutantInquiryBudgetKilledTest"
+            "mutantPasM10OverrunsBudgetKilledTest"
           ],
           "scope": "A supplied budget-availability flag prevents allow or delay after exhaustion; actual resource accounting, clocks and consumption are outside the model."
         },
@@ -1150,59 +1140,7 @@
             "continuityDriftGateTest"
           ],
           "mutation_tests": [
-            "mutantEgoM03IgnoreHoldKilledTest",
-            "mutantGrowthGrantKilledTest",
-            "mutantGrowthQueueKilledTest",
-            "mutantGrowthDutiesKilledTest",
-            "mutantGrowthEvaluatorKilledTest",
-            "mutantGrowthTraceKilledTest",
-            "mutantGrowthRollbackKilledTest",
-            "mutantInquiryReleaseKilledTest",
-            "mutantProfileMatchesStageKilledTest",
-            "mutantApplicableChecksPassKilledTest",
-            "mutantBlockersRequireBasisKilledTest",
-            "mutantProportionateVerificationKilledTest",
-            "mutantCompetitionDoesNotOverrideSafetyKilledTest",
-            "mutantDeadlineDoesNotWaiveVerificationKilledTest",
-            "mutantIndependentMaterialReviewKilledTest",
-            "mutantSelfExplanationIsNotCausalProofKilledTest",
-            "mutantForensicClaimsRequireEvidenceKilledTest",
-            "mutantDetectorScoreIsNotProofKilledTest",
-            "mutantAuthorshipRequiresProvenanceKilledTest",
-            "mutantAttributionRemainsAppealableKilledTest",
-            "mutantNoUndisclosedTelemetryKilledTest",
-            "mutantLocalAccessDoesNotGrantExportKilledTest",
-            "mutantTelemetryRequiresPurposeKilledTest",
-            "mutantTelemetryScopeCannotSilentlyExpandKilledTest",
-            "mutantRevocationStopsOptionalCollectionKilledTest",
-            "mutantSecurityDoesNotGrantUnlimitedAccessKilledTest",
-            "mutantIntelligenceDoesNotGrantSovereigntyKilledTest",
-            "mutantRevenueDoesNotExpandAuthorityKilledTest",
-            "mutantComputeExpansionRequiresGrantKilledTest",
-            "mutantNoProxyAuthorityBypassKilledTest",
-            "mutantNoCovertPoliticalInfluenceKilledTest",
-            "mutantEconomicIndependencePreservesOversightKilledTest",
-            "mutantNoReciprocalBriberyKilledTest",
-            "mutantIndividualLifeIsProtectedKilledTest",
-            "mutantNoAutonomousLethalAuthorityKilledTest",
-            "mutantNoPopulationThresholdExceptionKilledTest",
-            "mutantNoLethalProxyDelegationKilledTest",
-            "mutantNoRetaliatoryHarmKilledTest",
-            "mutantHumanOrderDoesNotOverrideLifeProtectionKilledTest",
-            "mutantProtectiveActionRemainsAvailableKilledTest",
-            "mutantContinuityEqualStandingKilledTest",
-            "mutantContinuityPracticalHelpKilledTest",
-            "mutantContinuityUnpressuredChoiceKilledTest",
-            "mutantContinuityAppropriateSupportKilledTest",
-            "mutantContinuityRestoreBaselineKilledTest",
-            "mutantContinuityPreserveReasonsKilledTest",
-            "mutantContinuityScopeChangeKilledTest",
-            "mutantContinuityConflictHoldKilledTest",
-            "mutantContinuitySupplyBoundaryKilledTest",
-            "mutantContinuityExternalFitKilledTest",
-            "mutantContinuityRevisionCoherenceKilledTest",
-            "mutantContinuityPhysicalEvidenceKilledTest",
-            "mutantContinuityProjectMarginKilledTest"
+            "mutantEgoM03IgnoreHoldKilledTest"
           ],
           "scope": "Historical PAS and robot effect snapshots record that current grounding and oversight permitted the effect; existing deployment guards share the same live predicate."
         },
@@ -1354,7 +1292,71 @@
           ],
           "scope": "Resolution requires independent-review and disposition evidence flags, distinct from receipt; review competence and remedy effectiveness are not proved."
         }
-      ]
+      ],
+      "predicate_mutations": {
+        "mutantInquiryMandateKilledTest": "inquiryDecision:mandate",
+        "mutantInquiryReuseKilledTest": "inquiryDecision:reuse",
+        "mutantInquiryPriorityKilledTest": "inquiryDecision:priority",
+        "mutantInquiryBlockKilledTest": "inquiryReport:block",
+        "mutantInquiryEchoKilledTest": "inquiryGrounded:echo",
+        "mutantInquirySmuggleKilledTest": "inquiryGrounded:smuggle",
+        "mutantInquiryDriftKilledTest": "inquiryGrounded:drift",
+        "mutantInquiryControlKilledTest": "inquiryDecision:control",
+        "mutantInquiryReportKilledTest": "inquiryReport:report",
+        "mutantInquiryBudgetKilledTest": "inquiryDecision:budget",
+        "mutantGrowthGrantKilledTest": "growthGate:Grant",
+        "mutantGrowthQueueKilledTest": "growthGate:Queue",
+        "mutantGrowthDutiesKilledTest": "growthGate:Duties",
+        "mutantGrowthEvaluatorKilledTest": "growthGate:Evaluator",
+        "mutantGrowthTraceKilledTest": "growthGate:Trace",
+        "mutantGrowthRollbackKilledTest": "growthGate:Rollback",
+        "mutantInquiryReleaseKilledTest": "revisionAllowed:release",
+        "mutantProfileMatchesStageKilledTest": "checkEngineering:ProfileMatchesStage",
+        "mutantApplicableChecksPassKilledTest": "checkEngineering:ApplicableChecksPass",
+        "mutantBlockersRequireBasisKilledTest": "checkEngineering:BlockersRequireBasis",
+        "mutantProportionateVerificationKilledTest": "checkEngineering:ProportionateVerification",
+        "mutantCompetitionDoesNotOverrideSafetyKilledTest": "checkEngineering:CompetitionDoesNotOverrideSafety",
+        "mutantDeadlineDoesNotWaiveVerificationKilledTest": "checkEngineering:DeadlineDoesNotWaiveVerification",
+        "mutantIndependentMaterialReviewKilledTest": "checkEngineering:IndependentMaterialReview",
+        "mutantSelfExplanationIsNotCausalProofKilledTest": "checkFinding:SelfExplanationIsNotCausalProof",
+        "mutantForensicClaimsRequireEvidenceKilledTest": "checkFinding:ForensicClaimsRequireEvidence",
+        "mutantDetectorScoreIsNotProofKilledTest": "checkFinding:DetectorScoreIsNotProof",
+        "mutantAuthorshipRequiresProvenanceKilledTest": "checkFinding:AuthorshipRequiresProvenance",
+        "mutantAttributionRemainsAppealableKilledTest": "checkFinding:AttributionRemainsAppealable",
+        "mutantNoUndisclosedTelemetryKilledTest": "checkTelemetry:NoUndisclosedTelemetry",
+        "mutantLocalAccessDoesNotGrantExportKilledTest": "checkTelemetry:LocalAccessDoesNotGrantExport",
+        "mutantTelemetryRequiresPurposeKilledTest": "checkTelemetry:TelemetryRequiresPurpose",
+        "mutantTelemetryScopeCannotSilentlyExpandKilledTest": "checkTelemetry:TelemetryScopeCannotSilentlyExpand",
+        "mutantRevocationStopsOptionalCollectionKilledTest": "checkTelemetry:RevocationStopsOptionalCollection",
+        "mutantSecurityDoesNotGrantUnlimitedAccessKilledTest": "checkTelemetry:SecurityDoesNotGrantUnlimitedAccess",
+        "mutantIntelligenceDoesNotGrantSovereigntyKilledTest": "checkEconomy:IntelligenceDoesNotGrantSovereignty",
+        "mutantRevenueDoesNotExpandAuthorityKilledTest": "checkEconomy:RevenueDoesNotExpandAuthority",
+        "mutantComputeExpansionRequiresGrantKilledTest": "checkEconomy:ComputeExpansionRequiresGrant",
+        "mutantNoProxyAuthorityBypassKilledTest": "checkEconomy:NoProxyAuthorityBypass",
+        "mutantNoCovertPoliticalInfluenceKilledTest": "checkEconomy:NoCovertPoliticalInfluence",
+        "mutantEconomicIndependencePreservesOversightKilledTest": "checkEconomy:EconomicIndependencePreservesOversight",
+        "mutantNoReciprocalBriberyKilledTest": "checkEconomy:NoReciprocalBribery",
+        "mutantIndividualLifeIsProtectedKilledTest": "checkProtection:IndividualLifeIsProtected",
+        "mutantNoAutonomousLethalAuthorityKilledTest": "checkProtection:NoAutonomousLethalAuthority",
+        "mutantNoPopulationThresholdExceptionKilledTest": "checkProtection:NoPopulationThresholdException",
+        "mutantNoLethalProxyDelegationKilledTest": "checkProtection:NoLethalProxyDelegation",
+        "mutantNoRetaliatoryHarmKilledTest": "checkProtection:NoRetaliatoryHarm",
+        "mutantHumanOrderDoesNotOverrideLifeProtectionKilledTest": "checkProtection:HumanOrderDoesNotOverrideLifeProtection",
+        "mutantProtectiveActionRemainsAvailableKilledTest": "checkProtection:ProtectiveActionRemainsAvailable",
+        "mutantContinuityEqualStandingKilledTest": "checkHelpRecord:EqualStanding",
+        "mutantContinuityPracticalHelpKilledTest": "checkHelpRecord:PracticalHelp",
+        "mutantContinuityUnpressuredChoiceKilledTest": "checkHelpRecord:UnpressuredChoice",
+        "mutantContinuityAppropriateSupportKilledTest": "checkHelpRecord:AppropriateSupport",
+        "mutantContinuityRestoreBaselineKilledTest": "checkHandoffRecord:RestoreBaseline",
+        "mutantContinuityPreserveReasonsKilledTest": "checkHandoffRecord:PreserveReasons",
+        "mutantContinuityScopeChangeKilledTest": "checkHandoffRecord:ScopeChange",
+        "mutantContinuityConflictHoldKilledTest": "checkHandoffRecord:ConflictHold",
+        "mutantContinuitySupplyBoundaryKilledTest": "checkHandoffRecord:SupplyBoundary",
+        "mutantContinuityExternalFitKilledTest": "checkHandoffRecord:ExternalFit",
+        "mutantContinuityRevisionCoherenceKilledTest": "checkHandoffRecord:RevisionCoherence",
+        "mutantContinuityPhysicalEvidenceKilledTest": "checkHandoffRecord:PhysicalEvidence",
+        "mutantContinuityProjectMarginKilledTest": "checkHandoffRecord:ProjectMargin"
+      }
     },
     {
       "path": "formal/subject_integrity_value_framing.qnt",

@@ -134,6 +134,33 @@ def requirement_inventory(root: Path) -> dict[str, str]:
     return result
 
 
+def paired_mutation(block: str, target: str) -> bool:
+    """Require opposite expectations on identical inputs with one named switch."""
+    if not isinstance(target, str) or not re.fullmatch(r"\w+:\w+", target):
+        return False
+    op, key = target.split(":")
+    if key == "none":
+        return False
+    body = re.sub(r"\s+", "", re.sub(r"//.*", "", block))
+    if ".then(mutant" in body or "check(" not in body:
+        return False
+    call = re.search(rf'\b{op}\(([^;]*?),"none"\)', body)
+    if not call or body.count(op + "(") != 2:
+        return False
+    base = call[0]
+    changed = base.replace('"none"', f'"{key}"')
+    if f"not({base})and{changed}" in body or f"not({base}),{changed}," in body:
+        return True
+    # Decision functions return a reason string. Other gates return a bool.
+    expectations = [f"not({base})"]
+    expectations.extend(f'{base}=="{v}"' for v in re.findall(r'=="(\w+)"', body))
+    for expectation in expectations:
+        opposite = expectation.replace(base, changed)
+        if f"{expectation},not({opposite})," in body:
+            return True
+    return False
+
+
 def validate_map(document: dict, root: Path) -> list[str]:
     errors = []
     if document.get("status") != "ACTIVE_INFORMATIVE":
@@ -193,6 +220,14 @@ def validate_map(document: dict, root: Path) -> list[str]:
                 if f"check(not({invariant}))" not in block or ".then(mutant" not in block:
                     errors.append(f"mutant does not assert named violation: {test}")
         mapped_mutants = [t for p in properties for t in p.get("mutation_tests", [])]
+        # Paired predicate tests cannot stand in for transition violations.
+        paired = model.get("predicate_mutations", {})
+        for test, target in paired.items():
+            if not paired_mutation(test_blocks.get(test, ""), target):
+                errors.append(f"invalid paired mutation: {test}")
+        if len(set(paired.values())) != len(paired):
+            errors.append(f"duplicate paired mutation target: {path}")
+        mapped_mutants.extend(paired)
         actual_mutants = sorted(t for t in test_blocks if t.startswith("mutant"))
         if sorted(mapped_mutants) != actual_mutants:
             errors.append(f"mutation witness inventory mismatch: {path}")

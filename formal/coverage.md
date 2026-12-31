@@ -59,11 +59,12 @@ A link means `PARTIAL_ABSTRACTION`, never proof of the full prose requirement.
 | subject_integrity_value_framing.qnt | `prohibitedMeansCannotBeAllowed` | ECI-REQ-005, AFB-REQ-002 | SIV-P03 |
 | subject_integrity_value_framing.qnt | `commitmentCannotCreatePermission` | MVP-003, MVP-006 | SIV-P04 |
 
-Scenario and mutation-test names are retained per property in the JSON map.
-The release validator checks aggregate membership, requirement inventories,
-predicate links, and witness references. A mutation reference must actually
-assert the named invariant's violation. These checks establish traceability;
-Quint execution remains necessary to establish scenario outcomes.
+The JSON map links scenarios and invariant violations (`mutation_tests`) to
+each property. Model-level `predicate_mutations` identify a function and
+omitted condition (`function:key`). These tests compare opposite expectations
+on otherwise identical inputs. They do not establish a state invariant violation.
+The validator checks both inventories and their references. Quint execution
+establishes the scenario outcomes.
 
 ## Explicit gaps
 

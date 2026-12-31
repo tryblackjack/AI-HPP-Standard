@@ -182,7 +182,7 @@ npx -y @informalsystems/quint@0.33.0 verify \
 
 Quint 0.33.0 includes unused test declarations/type metadata in its Apalache
 payload. The full core harness exceeds Apalache 0.62.1's JSON string limit.
-`verify_core.py` retains the exact source prefix through `allCoreInvariants`
+`verify_core.py` retains the exact source prefix including scenario helpers
 and omits only the explicitly marked unsafe/test suffix. It rejects ordinary
 operational declarations in that suffix, prints the original source digest,
 and invokes the same pinned verifier at depth 12 on a temporary file. Missing

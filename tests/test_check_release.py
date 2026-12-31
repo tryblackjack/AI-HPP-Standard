@@ -147,3 +147,17 @@ def test_publication_gate_requires_all_successful_exact_commit_runs(
     assert output.exists() is (change is None)
     if output.exists():
         assert output.read_text() == "ready=true\n"
+
+
+def test_predicate_mutation_requires_matching_inputs_and_opposite_results():
+    pair = 'init.then(check(not(gate(x, "none")) and gate(x, "limit")))'
+    assert checker.paired_mutation(pair, "gate:limit")
+    assert not checker.paired_mutation(pair.replace('x, "limit"', 'y, "limit"'), "gate:limit")
+    assert not checker.paired_mutation(pair.replace("not(", "("), "gate:limit")
+    assert not checker.paired_mutation(pair, "gate:other")
+
+
+def test_missing_predicate_mutation_fails_inventory():
+    document = formal_map()
+    del document["models"][0]["predicate_mutations"]["mutantInquiryMandateKilledTest"]
+    assert checker.validate_map(document, checker.ROOT)
