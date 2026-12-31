@@ -146,6 +146,18 @@ No state implies the next. Repository CI normally establishes only
 
 ## Evaluation design
 
+### Continuity across upgrades and restarts
+
+**PROPOSED · post-rc.1 · 2026-12-31.** For [compassionate conduct](constitutional-and-relational-layer.md#moral-and-compassionate-development)
+and [requirement continuity](progressive-autonomy-review-assurance-note-2026-09.md#requirement-continuity-and-delivery-boundaries),
+replay a matched case through the actual entry point before and after an
+upgrade or restart. Include a stale summary and a valid correction. Compare
+what the agent actually received with the authorized source and the delivered
+result. Attribute omissions to the component supported by the evidence.
+Apply the claim ladder above to the exact loaded version, including changes
+made by a development agent. [Quint examples](../formal/README.md#continuity-checks)
+cover decision inputs only.
+
 ### Frozen run manifest
 
 Before testing, freeze or record:

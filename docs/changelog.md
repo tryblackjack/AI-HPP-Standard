@@ -2,6 +2,12 @@
 
 Status: `ACTIVE_INFORMATIVE`.
 
+## 2026-12-31 — Compassion and engineering continuity (PROPOSED, post-rc.1)
+
+- Added [matched assistance and restart checks](assurance-evaluation-and-technical-oversight.md#continuity-across-upgrades-and-restarts)
+  with [19 scenarios and 13 mutants](../formal/README.md#continuity-checks).
+  Frozen releases are unchanged.
+
 ## 2026-12-29 — Proportionate verification and independent control (PROPOSED, post-rc.1)
 
 - Added [stage-specific verification](progressive-autonomy-review-assurance-note-2026-09.md#proportionate-engineering-verification)

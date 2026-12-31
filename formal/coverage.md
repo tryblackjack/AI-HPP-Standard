@@ -349,3 +349,8 @@ Map 1.3.26 links [45 cases and 32 mutants](README.md#proportionality-and-indepen
 to `effectsRequireGroundingAndOversight` (687 core, 704 total). Ten effect
 traces exercise the gate. The remaining cases test its proposed inputs.
 The operational prefix and random step remain unchanged.
+
+Map 1.3.27 links [19 continuity cases and 13 mutants](README.md#continuity-checks)
+to `effectsRequireGroundingAndOversight` (719 core, 736 total). Four effect
+traces exercise the proxy. The other checks cover its inputs. The operational
+prefix and random step remain unchanged.

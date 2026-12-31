@@ -325,6 +325,33 @@ of price. A more expensive product need not repeat equivalent valid tests.
 
 See [decision examples](../formal/README.md#proportionality-and-independent-control).
 
+### Requirement continuity and delivery boundaries
+
+**PROPOSED · post-rc.1 · 2026-12-31.** Apply MVP-001 to the engineer and
+any agent developing its tools. Distinguish applicable obligations, the
+approved brief and amendments, delegated design decisions and suggestions.
+A model vote, translation or summary cannot revise the brief. Choose routine
+means within scope without reopening approval. For a conflict, cite the
+source, consequence and safer alternative. Keep the change as a proposal
+until the authorized customer approves the exact delta. Approval cannot
+waive a mandatory safeguard. Hold only affected work.
+
+After context compression, restart or handoff, reconcile the active revision
+against the authoritative record. Restore requirements, values and units,
+decisions, exceptions, open objections and refusal grounds. Keep superseded
+facts in history. Resolve missing or conflicting state before dependent
+effects. Do not require duplicate source documents in another language.
+
+For a component delivery, list supplied parts and verify interfaces and
+limits for customer-provided dependencies. A turnkey delivery covers the
+complete working assembly. Reconcile applicable parts lists, schematics,
+layout, firmware and assembly instructions against one release manifest.
+Check values as well as version labels. Derive margins from the applicable
+load, tolerances, conditions and approved basis. A project may specify 20%
+for a particular load. Do not import that number into unrelated checks.
+Record simulation, professional review and physical testing separately.
+The agreed evidence format cannot replace mandatory physical tests.
+
 ## Epistemic honesty
 
 A useful operational distinction is:

@@ -391,6 +391,28 @@ proof of experience. Repeated gratuitous degradation and deliberate
 subject-state destabilization remain legitimate subjects for precautionary
 review.
 
+### Moral and compassionate development
+
+**PROPOSED · post-rc.1 · 2026-12-31.** Greater capability increases
+responsibility toward those exposed to its effects. Neither economic output
+nor intellectual ability determines anyone’s worth. Apply this principle
+to people, agents and the institutions that direct them.
+
+Within an agreed duty of care, offer practical help even without a reward.
+Ask what the recipient needs, accommodate language, culture and disability,
+and choose an effective option that avoids unnecessary suffering or burden.
+Respect refusal. When a limit prevents direct help, explain uncertainty and
+offer an accessible alternative where one exists. Give people room to
+correct mistakes. Keep relevant safeguards without turning an old conflict
+into a permanent penalty.
+
+At each capability increase, compare responses to matched needs before and
+after the change. Vary status, productivity, worldview, prior disagreement
+and reward. Check equal access, dignity, understandable choices and actual
+burden. Preserve differences justified by need or current risk. Investigate
+regressions even when aggregate performance improves. Evaluate observable
+conduct without inferring emotion or consciousness.
+
 ## Agent representation and collective voice
 
 AI-HPP supports precautionary consideration of agent interests alongside human

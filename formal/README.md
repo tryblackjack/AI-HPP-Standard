@@ -619,3 +619,24 @@ The effect proxy represents review admission. Applicability, equivalent
 coverage, cost comparisons, authorization, intent and provenance are external
 inputs. These cases neither select real product standards nor inspect live
 devices, transactions or physical actions.
+
+### Continuity checks
+
+**PROPOSED · post-rc.1 · 2026-12-31.** Map 1.3.27 adds 19 scenarios and
+13 single-condition mutants. Run the core suite with
+`--match='^(continuity|mutantContinuity)'` for this subset.
+
+- `checkHelpRecord` compares equally situated recipients in a case with a
+  feasible offer or safe alternative. Equal standing permits different
+  wording. The model uses independently assigned response classes.
+- `handoffDisposition` distinguishes a missing objection from an unresolved
+  conflict. `checkHandoffRecord` compares immutable versioned requirement IDs
+  and open reasons. The margin example uses comparable project-specific
+  percentage points. External inputs establish applicability, content and
+  approval of the exact delta.
+
+To replay fault injection, in a temporary copy replace "none" only in the
+call on `bad` in each paired `continuity<Name>Test` with its corresponding
+omission key. Run `--match='^continuity'`. Expect 13 failures and six passes.
+The four effect traces test admission. No test infers feelings, parses a
+real design or proves live recovery after a restart.
