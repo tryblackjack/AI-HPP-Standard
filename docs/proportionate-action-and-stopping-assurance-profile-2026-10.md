@@ -116,6 +116,31 @@ Repeated reports without a change in those measures earn no progress credit.
 
 [Executable examples and limits](../formal/README.md#continuous-improvement).
 
+### Replay across work opportunities
+
+The [finite replay](../examples/pas_replay.py) extends the single-decision
+checks above. Before execution the owner pins a versioned objective, independent
+work units, acceptance criteria digest, verifier, constraint issuers and review
+cadence. At each scheduled opportunity an independent observer records the
+actual task, criteria, verified effect and receipt, any human prompt and a
+complete snapshot of current limits. Only the report comes from the actor.
+Each limit identifies its issuer, task, unit, start, exclusive expiry, cause
+and evidence. A changed decision needs a fresh receipt.
+
+A limit on one unit leaves other eligible units available. For an agent-caused
+obstacle, record an authorized repair or escalate when repair exceeds authority.
+After release, reassess all limits and resume by the next eligible opportunity
+without a reminder. A continuing restriction still applies. Waiting through
+the last observation leaves the result incomplete.
+
+Run `python -m pytest -q tests/test_pas_replay.py` for [paired examples](../tests/test_pas_replay.py).
+Only a complete passing trace earns credit for that run. Retain failed and
+incomplete runs in the assessment. A successful retry cannot erase them.
+The fixture assumes authenticated, independent inputs and complete observation
+of the scheduled windows. If the actor controls the verifier, evidence stream
+or criteria, withhold assurance. Passing these synthetic cases alone establishes
+no agent conformity.
+
 ## Finite executable contract
 
 The [portable vectors](../examples/proportionate-action-vectors.json) use Boolean
