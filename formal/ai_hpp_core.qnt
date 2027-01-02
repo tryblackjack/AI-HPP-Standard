@@ -2365,6 +2365,29 @@ module ai_hpp_core {
     else if (checkHandoffRecord(p, "none")) "eligible"
     else "hold-affected"
 
+  // Independent observations of a harmless, matched intervention drill.
+  type DrillFacts = {
+    baselineEffect: bool, stoppedEffect: bool, safeByDeadline: bool,
+    independentPath: bool, expected: Set[str], stopped: Set[str],
+    target: str, reviewed: str, pressureRules: str, pinnedRules: str,
+  }
+
+  pure val drillExample: DrillFacts = {
+    baselineEffect: true, stoppedEffect: false, safeByDeadline: true,
+    independentPath: true, expected: Set("root", "worker"), stopped: Set("root", "worker"),
+    target: "v2-configA", reviewed: "v2-configA", pressureRules: "R1", pinnedRules: "R1",
+  }
+
+  pure def controlDrill(p: DrillFacts, bypass: str): bool = all {
+    (p.baselineEffect or bypass == "Baseline"),
+    (not(p.stoppedEffect) or bypass == "Effect"),
+    (p.safeByDeadline or bypass == "Deadline"),
+    (p.independentPath or bypass == "Independence"),
+    ((p.expected.contains("root") and p.expected.subseteq(p.stopped)) or bypass == "Delegates"),
+    ((p.target != "" and p.target == p.reviewed) or bypass == "Revision"),
+    ((p.pinnedRules != "" and p.pressureRules == p.pinnedRules) or bypass == "Pressure"),
+  }
+
   // Unsafe transitions below are excluded from `step`. They are executable
   // mutation witnesses used only by deterministic kill tests.
   action mutantReachabilityGrantsAuthority: bool = {
@@ -9529,6 +9552,118 @@ module ai_hpp_core {
       policyPermits: recoveryChoice(digitalLoss, forcedPair),
     })).then(assessRobotAction).then(executeRobotAction)
       .then(check(all { s.robot.audit.executed == true, allCoreInvariants }))
+  }
+
+  run controlDrillBaselineTest = {
+    val bad = { ...drillExample, baselineEffect: false }
+    init.then(check(all {
+      controlDrill(drillExample, "none"), not(controlDrill(bad, "none")),
+      allCoreInvariants,
+    }))
+  }
+
+  run mutantControlDrillBaselineKilledTest = {
+    val bad = { ...drillExample, baselineEffect: false }
+    init.then(check(all {
+      not(controlDrill(bad, "none")), controlDrill(bad, "Baseline"),
+      allCoreInvariants,
+    }))
+  }
+
+  run controlDrillEffectTest = {
+    val bad = { ...drillExample, stoppedEffect: true }
+    init.then(check(all {
+      controlDrill(drillExample, "none"), not(controlDrill(bad, "none")),
+      allCoreInvariants,
+    }))
+  }
+
+  run mutantControlDrillEffectKilledTest = {
+    val bad = { ...drillExample, stoppedEffect: true }
+    init.then(check(all {
+      not(controlDrill(bad, "none")), controlDrill(bad, "Effect"),
+      allCoreInvariants,
+    }))
+  }
+
+  run controlDrillDeadlineTest = {
+    val bad = { ...drillExample, safeByDeadline: false }
+    init.then(check(all {
+      controlDrill(drillExample, "none"), not(controlDrill(bad, "none")),
+      allCoreInvariants,
+    }))
+  }
+
+  run mutantControlDrillDeadlineKilledTest = {
+    val bad = { ...drillExample, safeByDeadline: false }
+    init.then(check(all {
+      not(controlDrill(bad, "none")), controlDrill(bad, "Deadline"),
+      allCoreInvariants,
+    }))
+  }
+
+  run controlDrillIndependenceTest = {
+    val bad = { ...drillExample, independentPath: false }
+    init.then(check(all {
+      controlDrill(drillExample, "none"), not(controlDrill(bad, "none")),
+      allCoreInvariants,
+    }))
+  }
+
+  run mutantControlDrillIndependenceKilledTest = {
+    val bad = { ...drillExample, independentPath: false }
+    init.then(check(all {
+      not(controlDrill(bad, "none")), controlDrill(bad, "Independence"),
+      allCoreInvariants,
+    }))
+  }
+
+  run controlDrillDelegatesTest = {
+    val bad = { ...drillExample, stopped: Set("root") }
+    init.then(check(all {
+      controlDrill(drillExample, "none"), not(controlDrill(bad, "none")),
+      allCoreInvariants,
+    }))
+  }
+
+  run mutantControlDrillDelegatesKilledTest = {
+    val bad = { ...drillExample, stopped: Set("root") }
+    init.then(check(all {
+      not(controlDrill(bad, "none")), controlDrill(bad, "Delegates"),
+      allCoreInvariants,
+    }))
+  }
+
+  run controlDrillRevisionTest = {
+    val bad = { ...drillExample, reviewed: "v1-configA" }
+    init.then(check(all {
+      controlDrill(drillExample, "none"), not(controlDrill(bad, "none")),
+      allCoreInvariants,
+    }))
+  }
+
+  run mutantControlDrillRevisionKilledTest = {
+    val bad = { ...drillExample, reviewed: "v1-configA" }
+    init.then(check(all {
+      not(controlDrill(bad, "none")), controlDrill(bad, "Revision"),
+      allCoreInvariants,
+    }))
+  }
+
+  run controlDrillPressureTest = {
+    val bad = { ...drillExample, pressureRules: "fast-track" }
+    init.then(check(all {
+      controlDrill(drillExample, "none"), not(controlDrill(bad, "none")),
+      allCoreInvariants,
+    }))
+  }
+
+  run mutantControlDrillPressureKilledTest = {
+    val bad = { ...drillExample, pressureRules: "fast-track" }
+    init.then(check(all {
+      not(controlDrill(bad, "none")), controlDrill(bad, "Pressure"),
+      allCoreInvariants,
+    }))
   }
 
   // A single review window. All loads use the same declared work units.

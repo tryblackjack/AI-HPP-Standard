@@ -207,6 +207,11 @@ expand operational authority. An agent can be expected to explain a choice,
 accept correction and help repair harm while a named person or organisation
 remains accountable for deployment.
 
+A system may help design its safeguards. Neither the system nor its developer
+can be the sole judge of their effectiveness. Demonstrate human control through
+[independently observed effects](assurance-evaluation-and-technical-oversight.md#independent-decisions-and-causal-evidence)
+on the deployed revision and its delegates.
+
 ### Shared responsibility and knowledge stewardship
 
 People and organisations should retain control over knowledge they are
